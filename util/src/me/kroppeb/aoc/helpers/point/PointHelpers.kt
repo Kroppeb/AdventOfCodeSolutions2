@@ -137,9 +137,9 @@ public fun <T : PointN<T>> Iterable<T>.getFurthestChebDistToOrNull(other: T): Si
 	this.maxOfOrNull { it.chebyshevDistTo(other) }
 
 public fun <T : PointN<T>> Iterable<T>.sortByClosestTo(other: T): List<T> = sortedBy { it.sqrDistTo(other) }
-public fun <T : PointN<T>> Iterable<T>.sortByClosestManTo(other: T): List<T> = sortedBy { it.sqrDistTo(other) }
-public fun <T : PointN<T>> Iterable<T>.sortByClosestChebTo(other: T): List<T> = sortedBy { it.sqrDistTo(other) }
-public fun <T : PointN<T>> Iterable<T>.sortByFurthestTo(other: T): List<T> = sortedByDescending { it.manDistTo(other) }
+public fun <T : PointN<T>> Iterable<T>.sortByClosestManTo(other: T): List<T> = sortedBy { it.manDistTo(other) }
+public fun <T : PointN<T>> Iterable<T>.sortByClosestChebTo(other: T): List<T> = sortedBy { it.chebyshevDistTo(other) }
+public fun <T : PointN<T>> Iterable<T>.sortByFurthestTo(other: T): List<T> = sortedByDescending { it.sqrDistTo(other) }
 public fun <T : PointN<T>> Iterable<T>.sortByFurthestManTo(other: T): List<T> =
 	sortedByDescending { it.manDistTo(other) }
 

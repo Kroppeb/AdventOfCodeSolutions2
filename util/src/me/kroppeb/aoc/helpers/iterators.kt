@@ -383,10 +383,10 @@ public inline fun <T, R> Iterable<T>.blockBy(transform: (T) -> R): List<List<T>>
 		else {
 			result.add(count)
 			key = ikey
-			count = mutableListOf(start)
-
+			count = mutableListOf(i)
 		}
 	}
+	result.add(count)
 	return result
 }
 
@@ -776,7 +776,7 @@ public fun <T> Iterable<Collection<T>>.intersectLazy(): Collection<T> {
 	return when(p.size) {
 		0 -> emptySet()
 		1 -> p.first()
-		else -> p.reduce(LazySet.Companion::union)
+		else -> p.reduce(LazySet.Companion::intersection)
 	}
 }
 
@@ -794,7 +794,7 @@ public fun <T> Iterable<Set<T>>.intersectLazy(): Set<T> {
 	return when(p.size) {
 		0 -> emptySet()
 		1 -> p.first()
-		else -> p.reduce(LazySet.Companion::union)
+		else -> p.reduce(LazySet.Companion::intersection)
 	}
 }
 
@@ -1002,8 +1002,8 @@ public fun <K, V> mapLike(example: Pair<K, V>): MMap<K, V> = mutableMapOf()
 @Suppress("UNUSED_PARAMETER")
 public fun <K, V> mapLike(exampleKey: K, exampleValue: V): MMap<K, V> = mutableMapOf()
 
-public val IntRange.size: Int get() = (this.last.s - this.first + 1).i
-public val LongRange.size: Long get() = (this.last.s - this.first + 1).l
+public val IntRange.size: Int get() = if (isEmpty()) 0 else (this.last.s - this.first + 1).i
+public val LongRange.size: Long get() = if (isEmpty()) 0 else (this.last.s - this.first + 1).l
 
 public val LongRange.sizeB: BigInteger get() = this.last.toBigInteger() - this.first.toBigInteger() + BigInteger.ONE
 
@@ -1015,12 +1015,13 @@ public fun SintRange.sint(): SintRange = this.first..this.last
 public fun SintRange.int(): IntRange = this.first.i..this.last.i
 public fun SintRange.long(): LongRange = this.first.l..this.last.l
 
-public fun IntProgression.sint(): SintProgression = this.first.s..this.last.s step this.step
-public fun LongProgression.sint(): SintProgression = this.first.s..this.last.s step this.step
-public fun SintProgression.sint(): SintProgression = this.first..this.last step this.step
+// `first..last step step` would reject negative steps
+public fun IntProgression.sint(): SintProgression = SintProgression(this.first.s, this.last.s, this.step.s)
+public fun LongProgression.sint(): SintProgression = SintProgression(this.first.s, this.last.s, this.step.s)
+public fun SintProgression.sint(): SintProgression = SintProgression(this.first, this.last, this.step)
 
-public fun SintProgression.int(): IntProgression = this.first.i..this.last.i step this.step.i
-public fun SintProgression.long(): LongProgression = this.first.l..this.last.l step this.step.l
+public fun SintProgression.int(): IntProgression = IntProgression.fromClosedRange(this.first.i, this.last.i, this.step.i)
+public fun SintProgression.long(): LongProgression = LongProgression.fromClosedRange(this.first.l, this.last.l, this.step.l)
 
 public fun IntRange.frac(n: Int): List<IntRange> = this.sint().frac(n).map { it.int() }
 public fun LongRange.frac(n: Int): List<LongRange> = this.sint().frac(n).map { it.long() }
@@ -1041,49 +1042,27 @@ public fun SintRange.frac(n: Int): List<SintRange> {
 	return ret
 }
 
-public val IntProgression.size: Int get() = ((this.last.s - this.first) / this.step + 1).i
-public val LongProgression.size: Long get() = ((this.last.s - this.first) / this.step + 1).l
+public val IntProgression.size: Int get() = if (isEmpty()) 0 else ((this.last.s - this.first) / this.step + 1).i
+public val LongProgression.size: Long get() = if (isEmpty()) 0 else ((this.last.s - this.first) / this.step + 1).l
 
-public fun IntProgression.frac(n: Int): List<IntProgression> {
-	if (this.size <= n) return this.map { it..it step this.step }
-	val step = this.size / n * this.step
-	val rem = this.size % n
+public fun IntProgression.frac(n: Int): List<IntProgression> =
+	this.sint().frac(n).map { it.int() }
 
-	val ret = mutableListOf<IntProgression>()
-	for (i in 0 until n) {
-		val start = this.first + i * step + min(i, rem) * this.step
-		val end = start + step + if (i < rem) 1 else 0
-		ret.add(start until end step this.step)
-	}
-	return ret
-}
-
-public fun LongProgression.frac(n: Int): List<LongProgression> {
-	if (this.size <= n) return this.map { it..it step this.step }
-	val step = this.size / n * this.step
-	val rem = this.size % n
-
-	val ret = mutableListOf<LongProgression>()
-	for (i in 0 until n) {
-		val start = this.first + i * step + min(i.toLong(), rem) * this.step
-		val end = start + step + if (i < rem) 1 else 0
-		ret.add(start until end step this.step)
-	}
-	return ret
-}
+public fun LongProgression.frac(n: Int): List<LongProgression> =
+	this.sint().frac(n).map { it.long() }
 
 public fun SintProgression.frac(n: Sint): List<SintProgression> = frac(n.i)
 
 public fun SintProgression.frac(n: Int): List<SintProgression> {
-	if (this.sizeS <= n) return this.map { it..it step this.step }
-	val step = this.sizeS / n * this.step
+	if (this.sizeS <= n) return this.map { SintProgression(it, it, this.step) }
+	val chunk = this.sizeS / n
 	val rem = this.sizeS % n
 
 	val ret = mutableListOf<SintProgression>()
 	for (i in 0 until n) {
-		val start = this.first + i * step + min(i.s, rem) * this.step
-		val end = start + step + if (i < rem) 1 else 0
-		ret.add(start until end step this.step)
+		val count = chunk + if (i < rem) 1 else 0
+		val start = this.first + (i * chunk + min(i.s, rem)) * this.step
+		ret.add(SintProgression(start, start + (count - 1) * this.step, this.step))
 	}
 	return ret
 }

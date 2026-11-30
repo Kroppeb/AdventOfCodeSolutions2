@@ -275,6 +275,7 @@ public fun Long.pow(x: Sint): Sint = this.s.pow(x)
 
 public fun Sint.powMod(x: Sint, y: Sint): Sint = when {
 	y.l <= 1 -> throw ArithmeticException("Bad modulus")
+	this.l !in 0 until y.l -> (this mod y).powMod(x, y)
 	x.l < 0 -> if (this.l == 0L) throw ArithmeticException("Division by zero") else this.modInv(y).powMod(-x, y)
 	x.l == 0L -> 1.s // pow over integer can be safely considered 1
 	this.l == 0L -> 0.s

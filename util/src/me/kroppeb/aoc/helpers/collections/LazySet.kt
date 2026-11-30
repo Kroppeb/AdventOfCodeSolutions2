@@ -8,11 +8,15 @@ public class LazySet<T>(
 	private val a: Collection<T>,
 	private val b: Collection<T>,
 	private val mode: Mode
-) : Set<T> {
+) : AbstractSet<T>() {
 	private val cachedSet = mutableSetOf<T>()
 	private val itemSet = mutableListOf<T>() // for iterators
 	private val iteratorA = a.iterator()
 	private var done = false
+
+	private fun add(item: T) {
+		if (cachedSet.add(item)) itemSet += item
+	}
 
 	private fun loadAll() {
 		if (done) return
@@ -20,24 +24,20 @@ public class LazySet<T>(
 			val next = iteratorA.next()
 			when (mode) {
 				Mode.UNION -> {
-					cachedSet += next
-					itemSet += next
+					add(next)
 				}
 
 				Mode.INTERSECTION -> if (next in b) {
-					cachedSet += next
-					itemSet += next
+					add(next)
 				}
 
 				Mode.DIFFERENCE -> if (next !in b) {
-					cachedSet += next
-					itemSet += next
+					add(next)
 				}
 			}
 		}
 		if (mode == Mode.UNION) {
-			cachedSet += b
-			itemSet += b
+			b.forEach(::add)
 		}
 		done = true
 	}
@@ -77,11 +77,9 @@ public class LazySet<T>(
 			Mode.UNION -> {
 				if (iteratorA.hasNext()) {
 					val next = iteratorA.next()
-					cachedSet += next
-					itemSet += next
+					add(next)
 				} else {
-					cachedSet += b
-					itemSet += b
+					b.forEach(::add)
 					done = true
 				}
 			}
@@ -90,8 +88,7 @@ public class LazySet<T>(
 				while (iteratorA.hasNext()) {
 					val next = iteratorA.next()
 					if (next in b) {
-						cachedSet += next
-						itemSet += next
+						add(next)
 						return
 					}
 				}
@@ -102,8 +99,7 @@ public class LazySet<T>(
 				while (iteratorA.hasNext()) {
 					val next = iteratorA.next()
 					if (next !in b) {
-						cachedSet += next
-						itemSet += next
+						add(next)
 						return
 					}
 				}
@@ -112,15 +108,7 @@ public class LazySet<T>(
 		}
 	}
 
-	override fun containsAll(elements: Collection<T>): Boolean = if (done) {
-		cachedSet.containsAll(elements)
-	} else {
-		when (mode) {
-			Mode.UNION -> elements.all { it in a || it in b }
-			Mode.INTERSECTION -> a.containsAll(elements) && b.containsAll(elements)
-			Mode.DIFFERENCE -> a.containsAll(elements) && !b.containsAll(elements)
-		}
-	}
+	override fun containsAll(elements: Collection<T>): Boolean = elements.all { it in this }
 
 	override fun contains(element: T): Boolean = if (done) element in cachedSet else when (mode) {
 		Mode.UNION -> element in a || element in b

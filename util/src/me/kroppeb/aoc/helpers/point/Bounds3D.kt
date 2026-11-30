@@ -38,10 +38,14 @@ public data class Bounds3D(
 	 * 	as small as possible
 	 *
 	 */
-	public override fun merge(other: Bounds3D): Bounds3D = Bounds3D(
-		this.lowerCoords.min(other.lowerCoords),
-		this.higherCoords.max(other.higherCoords),
-	)
+	public override fun merge(other: Bounds3D): Bounds3D = when {
+		this.isEmpty() -> other
+		other.isEmpty() -> this
+		else -> Bounds3D(
+			this.lowerCoords.min(other.lowerCoords),
+			this.higherCoords.max(other.higherCoords),
+		)
+	}
 
 	override fun weight(): Sint = volume
 	override fun weightB(): BigInteger = volumeB

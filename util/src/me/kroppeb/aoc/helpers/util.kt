@@ -544,10 +544,8 @@ public class UPair<T>(public val first: T, public val second: T) {
 		if (this === other) return true
 		if (other !is UPair<*>) return false
 
-		if (first != other.first && first != other.second) return false
-		if (second != other.second && second != other.first) return false
-
-		return true
+		return (first == other.first && second == other.second) ||
+			(first == other.second && second == other.first)
 	}
 
 	override fun hashCode(): Int {

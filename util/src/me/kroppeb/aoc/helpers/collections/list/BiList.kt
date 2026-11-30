@@ -18,7 +18,7 @@ class BiList<T>(val center: Int = 0) : Collection<T> {
 		if (index >= center){
 			return right[index - center]
 		} else {
-			return left[center - index]
+			return left[center - index - 1]
 		}
 	}
 
@@ -26,7 +26,7 @@ class BiList<T>(val center: Int = 0) : Collection<T> {
 		if (index >= center){
 			return right.set(index - center, element)
 		} else {
-			return left.set(center - index, element)
+			return left.set(center - index - 1, element)
 		}
 	}
 

@@ -68,7 +68,9 @@ public class MaskLong<T>(public val base: MaskBase<T>, public val mask: Long) : 
 	}
 
 	override fun inv(): Mask<T> {
-		return MaskLong(base, mask.inv() and (1L shl base.size) - 1)
+		// shl only uses the low 6 bits of the shift, so 1L shl 64 == 1L
+		val all = if (base.size == 64) -1L else (1L shl base.size) - 1
+		return MaskLong(base, mask.inv() and all)
 	}
 
 	override fun iterator(): Iterator<T> {
@@ -138,7 +140,8 @@ public class MaskArray<T>(public val base: MaskBase<T>, public val mask: LongArr
 
 	override fun inv(): Mask<T> {
 		val newMask = LongArray(mask.size) { i -> mask[i].inv() }
-		newMask[mask.size - 1] = newMask[mask.size - 1] and (1L shl base.size % 64) - 1
+		if (base.size % 64 != 0)
+			newMask[mask.size - 1] = newMask[mask.size - 1] and (1L shl base.size % 64) - 1
 		return MaskArray(base, newMask)
 	}
 
@@ -160,7 +163,7 @@ public class MaskArray<T>(public val base: MaskBase<T>, public val mask: LongArr
 			}
 		}
 
-		return MaskIterator(mask, base)
+		return MaskIterator(mask.copyOf(), base)
 	}
 
 	override val size: Int

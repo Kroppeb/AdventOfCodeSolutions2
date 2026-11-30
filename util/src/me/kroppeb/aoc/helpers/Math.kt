@@ -11,20 +11,21 @@ public fun gcd(a: Int, b: Int): Int = gcd(a.s, b.s).i
 public fun gcd(a: Long, b: Long): Long = gcd(a.s, b.s).l
 public fun gcd(a: Sint, b: Sint): Sint = if (a.isZero()) b.abs() else gcd(b mod a, a)
 
+// g is always non-negative
 public fun egcd(a: Int, b: Int): Triple<Int, Int, Int> {
-	if (a == 0) return Triple(b, 0, 1)
+	if (a == 0) return if (b < 0) Triple(-b, 0, -1) else Triple(b, 0, 1)
 	val (g, x, y) = egcd(b % a, a)
 	return Triple(g, y - (b / a) * x, x)
 }
 
 public fun egcd(a: Long, b: Long): Triple<Long, Long, Long> {
-	if (a == 0L) return Triple(b, 0, 1)
+	if (a == 0L) return if (b < 0) Triple(-b, 0, -1) else Triple(b, 0, 1)
 	val (g, x, y) = egcd(b % a, a)
 	return Triple(g, y - (b / a) * x, x)
 }
 
 public fun egcd(a: Sint, b: Sint): Triple<Sint, Sint, Sint> {
-	if (a.isZero()) return Triple(b, 0.s, 1.s)
+	if (a.isZero()) return if (b < 0) Triple(-b, 0.s, -1.s) else Triple(b, 0.s, 1.s)
 	val (g, x, y) = egcd(b mod a, a)
 	return Triple(g, y - (b.floorDiv(a)) * x, x)
 }

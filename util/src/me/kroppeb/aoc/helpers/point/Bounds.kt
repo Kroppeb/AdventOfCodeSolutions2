@@ -35,10 +35,14 @@ public data class Bounds(
 	 * 	as small as possible
 	 *
 	 */
-	public override fun merge(other: Bounds): Bounds = Bounds(
-		this.lowerCoords.min(other.lowerCoords),
-		this.higherCoords.max(other.higherCoords),
-	)
+	public override fun merge(other: Bounds): Bounds = when {
+		this.isEmpty() -> other
+		other.isEmpty() -> this
+		else -> Bounds(
+			this.lowerCoords.min(other.lowerCoords),
+			this.higherCoords.max(other.higherCoords),
+		)
+	}
 
 
 	public override fun weight(): Sint = area
