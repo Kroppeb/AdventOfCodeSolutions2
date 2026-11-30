@@ -7,6 +7,10 @@ import me.kroppeb.aoc.helpers.sint.Sint
 import me.kroppeb.aoc.helpers.sint.s
 import me.kroppeb.aoc.helpers.sint.toSint
 import java.io.FileNotFoundException
+import java.nio.file.Path
+import java.time.Year
+import kotlin.io.path.exists
+import kotlin.io.path.readText
 
 private val regexSusInt = Regex("""-?\d+-\d+""")
 private val regexInt = Regex("""-?\d+""")
@@ -75,8 +79,37 @@ private class Ugh;
 
 public fun getData(year: Int, day: Int): String = getData(year * 100 + day)
 
+public object InputSettings {
+	internal var exampleBlock: Int? = null
+	public val usingExample: Boolean get() = exampleBlock != null
+
+	/**
+	 * Read code block [block] of the puzzle page, as scraped by `download2.py`, instead of the real input.
+	 */
+	public fun useExample(block: Int = 0) {
+		exampleBlock = block
+	}
+}
+
+private var hasWarnedAboutExample = false
+
+private fun getExample(day: Int, block: Int): String {
+	val year = if (day > 100) day / 100 else Year.now().value
+	val d = day % 100
+	val root = generateSequence(Path.of(System.getProperty("user.dir")).toAbsolutePath()) { it.parent }
+		.firstOrNull { it.resolve("settings.gradle.kts").exists() }
+		?: error("Could not find the project root from ${System.getProperty("user.dir")}")
+	val file = root.resolve("solutions/resources/auto-test-cases/$year/$d/$block.txt")
+	if (!file.exists()) throw FileNotFoundException("No example block $block at $file, run download2.py")
+	if (!hasWarnedAboutExample) {
+		System.err.println("Using example block $block of $year day $d")
+		hasWarnedAboutExample = true
+	}
+	return file.readText()
+}
+
 public fun getData(day: Int): String =
-		if (day > 100) {
+		InputSettings.exampleBlock?.let { getExample(day, it) } ?: if (day > 100) {
 			val y = day / 100
 			val d = day % 100
 			(Ugh::class.java.getResource("/$y/$d")

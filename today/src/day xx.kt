@@ -57,6 +57,7 @@ import com.sschr15.aoc.annotations.SkipDestructuringChecks
 
 private val xxxxx = Clock(6, 3)
 //private val xxxxy = YCombSettings.useMemoization(true)
+//private val xxxxt = InputSettings.useExample(0)
 //private val xxxxz = LoggerSettings.logNonAnswers(false)
 
 
