@@ -96,6 +96,18 @@ public inline fun <State> bfsLDistOld(
 }
 
 
+@PublishedApi
+internal fun <State> backtrack(end: State, back: Map<State, State>): List<State> {
+	val path = mutableListOf(end)
+	var c = end
+	while (true) {
+		c = back[c] ?: break
+		path += c
+	}
+	path.reverse()
+	return path
+}
+
 public inline fun <State> bfs(
 	start: State,
 	isEnd: (State) -> Boolean,
@@ -120,12 +132,7 @@ public inline fun <State> bfsL(
 		dist++
 		for (current in queue) {
 			if (isEnd(current)) {
-				val path = mutableListOf(current)
-				var c = current
-				while (true) {
-					c = back[c] ?: break
-					path += c
-				}
+				val path = backtrack(current, back)
 				return BfsResult(path)
 			}
 
@@ -159,7 +166,7 @@ public inline fun <State> bfsLDist(
 	val seen = starts.toMutableSet()
 	var queue = starts.toMutableList()
 	var nextQueue = mutableListOf<State>()
-	val back = mutableMapOf<State, State>()
+	val back = mutableMapOf<Pair<State, Int>, Pair<State, Int>>()
 	var dist = -1
 
 	while (queue.isNotEmpty()) {
@@ -170,19 +177,14 @@ public inline fun <State> bfsLDist(
 		dist++
 		for (current in queue) {
 			if (isEnd(current, dist)) {
-				val path = mutableListOf(current)
-				var c = current
-				while (true) {
-					c = back[c] ?: break
-					path += c
-				}
+				val path = backtrack(current to dist, back).map { it.first }
 				return BfsResult(path)
 			}
 
 			for (i in next(current, dist)) {
 				if (seen.add(i)) {
 					nextQueue.add(i)
-					back[i] = current
+					back[i to dist + 1] = current to dist
 				}
 			}
 		}
@@ -259,26 +261,21 @@ public inline fun <State> dfsL(
 	isEnd: (State) -> Boolean,
 	next: (State) -> Iterable<State>
 ): BfsResult<State>? {
-	val seen = starts.map { it to 0 }.toMutableSet()
-	val stack = starts.mapTo(mutableListOf()) { it to 0 }
+	val seen = starts.toMutableSet()
+	val stack = starts.toMutableList()
 	val back = mutableMapOf<State, State>()
 
 	while (stack.isNotEmpty()) {
-		val (current, dist) = stack.removeLast()
+		val current = stack.removeLast()
 
 		if (isEnd(current)) {
-			val path = mutableListOf(current)
-			var c = current
-			while (true) {
-				c = back[c] ?: break
-				path += c
-			}
+			val path = backtrack(current, back)
 			return BfsResult(path)
 		}
 
 		for (i in next(current).reversed()) {
-			if (seen.add(i to dist + 1)) {
-				stack.add(i to dist + 1)
+			if (seen.add(i)) {
+				stack.add(i)
 				back[i] = current
 			}
 		}
@@ -301,25 +298,20 @@ public inline fun <State> dfsLDist(
 ): BfsResult<State>? {
 	val seen = starts.map { it to 0 }.toMutableSet()
 	val stack = starts.mapTo(mutableListOf()) { it to 0 }
-	val back = mutableMapOf<State, State>()
+	val back = mutableMapOf<Pair<State, Int>, Pair<State, Int>>()
 
 	while (stack.isNotEmpty()) {
 		val (current, dist) = stack.removeLast()
 
 		if (isEnd(current, dist)) {
-			val path = mutableListOf(current)
-			var c = current
-			while (true) {
-				c = back[c] ?: break
-				path += c
-			}
+			val path = backtrack(current to dist, back).map { it.first }
 			return BfsResult(path)
 		}
 
 		for (i in next(current, dist).reversed()) {
 			if (seen.add(i to dist + 1)) {
 				stack.add(i to dist + 1)
-				back[i] = current
+				back[i to dist + 1] = current to dist
 			}
 		}
 	}
@@ -371,12 +363,7 @@ public inline fun <State> dijkstraL(
 		val (current, currentCost) = queue.poll()
 		if (costs[current] != currentCost) continue
 		if (isEnd(current)) {
-			val path = mutableListOf(current)
-			var c = current
-			while (true) {
-				c = back[c] ?: break
-				path += c
-			}
+			val path = backtrack(current, back)
 			return DijkstraResult(path, currentCost)
 		}
 
@@ -416,12 +403,7 @@ public inline fun <State> dijkstraYL(
 		val (current, currentCost) = queue.poll()
 		if (costs[current] != currentCost) continue
 		if (isEnd(current)) {
-			val path = mutableListOf(current)
-			var c = current
-			while (true) {
-				c = back[c] ?: break
-				path += c
-			}
+			val path = backtrack(current, back)
 			return DijkstraResult(path, currentCost)
 		}
 
@@ -461,12 +443,7 @@ public inline fun <State> dijkstraLD(
 		val (current, currentCost) = queue.poll()
 		if (costs[current] != currentCost) continue
 		if (isEnd(current)) {
-			val path = mutableListOf(current)
-			var c = current
-			while (true) {
-				c = back[c] ?: break
-				path += c
-			}
+			val path = backtrack(current, back)
 			return DijkstraResultD(path, currentCost)
 		}
 
@@ -506,12 +483,7 @@ public inline fun <State> dijkstraLDist(
 		val (current, currentCost) = queue.poll()
 		if (costs[current] != currentCost) continue
 		if (isEnd(current, currentCost)) {
-			val path = mutableListOf(current)
-			var c = current
-			while (true) {
-				c = back[c] ?: break
-				path += c
-			}
+			val path = backtrack(current, back)
 			return DijkstraResult(path, currentCost)
 		}
 
@@ -550,12 +522,7 @@ public inline fun <State> dijkstraLDDist(
 		val (current, currentCost) = queue.poll()
 		if (costs[current] != currentCost) continue
 		if (isEnd(current, currentCost)) {
-			val path = mutableListOf(current)
-			var c = current
-			while (true) {
-				c = back[c] ?: break
-				path += c
-			}
+			val path = backtrack(current, back)
 			return DijkstraResultD(path, currentCost)
 		}
 

@@ -6,7 +6,7 @@ class Counter<T> : MutableCollection<T> {
 	/**
 	 * Returns the size of the collection.
 	 */
-	override val size: Int = counts.size
+	override val size: Int get() = counts.size
 
 	/**
 	 * Checks if the specified element is contained in this collection.

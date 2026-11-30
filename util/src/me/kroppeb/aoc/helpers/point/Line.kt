@@ -86,8 +86,8 @@ public data class LineN<P : PointN<P>>(
 		private var cursor = start + index * step
 		private var index = index
 
-		override fun hasNext(): Boolean = index < sizeS
-		override fun nextIndex(): Int = index.i
+		override fun hasNext(): Boolean = this.index < sizeS
+		override fun nextIndex(): Int = this.index.i
 		override fun next(): P {
 			val result = this.cursor
 			this.cursor += step
@@ -95,8 +95,8 @@ public data class LineN<P : PointN<P>>(
 			return result
 		}
 
-		override fun hasPrevious(): Boolean = index > 0
-		override fun previousIndex(): Int = (index - 1).i
+		override fun hasPrevious(): Boolean = this.index > 0
+		override fun previousIndex(): Int = (this.index - 1).i
 		override fun previous(): P {
 			this.cursor -= step
 			this.index--

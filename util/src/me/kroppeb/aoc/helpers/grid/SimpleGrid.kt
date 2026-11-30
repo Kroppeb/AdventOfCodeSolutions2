@@ -27,8 +27,8 @@ public class SimpleGrid<T>(public val items: List<List<T>>) : StrictGrid<T>, Ite
 		Clock.Mode.NE -> items[items.lastIndex - index.x.i][index.y.i]
 		Clock.Mode.NW -> items[items.lastIndex - index.x.i].let { it[it.lastIndex - index.y.i] }
 		Clock.Mode.ES -> items[index.y.i][index.x.i]
-		Clock.Mode.EN -> items[index.y.i].let { it[it.lastIndex - index.x.i] }
-		Clock.Mode.WS -> items[items.lastIndex - index.y.i][index.x.i]
+		Clock.Mode.EN -> items[items.lastIndex - index.y.i][index.x.i]
+		Clock.Mode.WS -> items[index.y.i].let { it[it.lastIndex - index.x.i] }
 		Clock.Mode.WN -> items[items.lastIndex - index.y.i].let { it[it.lastIndex - index.x.i] }
 	}
 
@@ -96,15 +96,18 @@ public class SimpleGrid<T>(public val items: List<List<T>>) : StrictGrid<T>, Ite
 		return items.joinToString("\n") { it.joinToString(" ") }
 	}
 	
+	// Cached: BoundedGridPoint hashes its grid, which would otherwise cost O(W*H) per point.
+	private val hash by lazy { this.items.hashCode() }
+
 	override fun equals(other: Any?): Boolean = other is SimpleGrid<*> && this.items == other.items
-	override fun hashCode(): Int = this.items.hashCode()
+	override fun hashCode(): Int = hash
 }
 
 
 public fun <T> List<List<T>>.grid(): SimpleGrid<T> {
 	if (isEmpty() || first().isEmpty()) error("empty grid") // TODO: should this be an error or a warning?
 	val l = this[0].size
-	if (subList(0, lastIndex - 1).any { it.size != l }) error("non consistent length")
+	if (subList(0, lastIndex).any { it.size != l }) error("non consistent length")
 	if (last().isEmpty()) return SimpleGrid(subList(0, lastIndex)) // TODO: warn
 	if (last().size != l) error("non consistent length")
 	return SimpleGrid(this)

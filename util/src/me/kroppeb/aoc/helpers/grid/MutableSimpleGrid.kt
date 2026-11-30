@@ -26,8 +26,8 @@ public class MutableSimpleGrid<T>(public val items: MutableList<MutableList<T>>)
 			Clock.Mode.NE -> items[items.lastIndex - index.x.i][index.y.i] = item
 			Clock.Mode.NW -> items[items.lastIndex - index.x.i].also { it[it.lastIndex - index.y.i] = item}
 			Clock.Mode.ES -> items[index.y.i][index.x.i] = item
-			Clock.Mode.EN -> items[index.y.i].also { it[it.lastIndex - index.x.i] = item}
-			Clock.Mode.WS -> items[items.lastIndex - index.y.i][index.x.i] = item
+			Clock.Mode.EN -> items[items.lastIndex - index.y.i][index.x.i] = item
+			Clock.Mode.WS -> items[index.y.i].also { it[it.lastIndex - index.x.i] = item}
 			Clock.Mode.WN -> items[items.lastIndex - index.y.i].also { it[it.lastIndex - index.x.i] = item}
 		}
 	}
@@ -39,8 +39,8 @@ public class MutableSimpleGrid<T>(public val items: MutableList<MutableList<T>>)
 			Clock.Mode.NE -> items[items.lastIndex - index.x.i][index.y.i]
 			Clock.Mode.NW -> items[items.lastIndex - index.x.i].let { it[it.lastIndex - index.y.i] }
 			Clock.Mode.ES -> items[index.y.i][index.x.i]
-			Clock.Mode.EN -> items[index.y.i].let { it[it.lastIndex - index.x.i] }
-			Clock.Mode.WS -> items[items.lastIndex - index.y.i][index.x.i]
+			Clock.Mode.EN -> items[items.lastIndex - index.y.i][index.x.i]
+			Clock.Mode.WS -> items[index.y.i].let { it[it.lastIndex - index.x.i] }
 			Clock.Mode.WN -> items[items.lastIndex - index.y.i].let { it[it.lastIndex - index.x.i] }
 		}
 	}
@@ -76,7 +76,7 @@ public class MutableSimpleGrid<T>(public val items: MutableList<MutableList<T>>)
 		return items.joinToString("\n") { it.joinToString(" ") }
 	}
 
-	override fun equals(other: Any?): Boolean = other is SimpleGrid<*> && this.items == other.items
+	override fun equals(other: Any?): Boolean = other is MutableSimpleGrid<*> && this.items == other.items
 	override fun hashCode(): Int = this.items.hashCode()
 }
 
@@ -100,4 +100,4 @@ public inline fun <T, R> MutableSimpleGrid<T>.mapGrid(block: (T) -> R): SimpleGr
 
 public fun <T> SimpleGrid<T>.mutable(): MutableSimpleGrid<T> = this.items.mutableGrid()
 public fun <T> MutableSimpleGrid<T>.copy(): MutableSimpleGrid<T> = this.items.mutableGrid()
-public fun <T> MutableSimpleGrid<T>.immutable(): SimpleGrid<T> = this.items.grid()
+public fun <T> MutableSimpleGrid<T>.immutable(): SimpleGrid<T> = this.items.map { it.toList() }.grid()

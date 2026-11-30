@@ -128,6 +128,12 @@ public data class MutableBoundedGridPoint<T>(val p: Point, val g: MutableSimpleG
 	public fun eastsSeq(): Sequence<MBGP<T>> = sequenceSeq(Clock.right)
 	public fun westsSeq(): Sequence<MBGP<T>> = sequenceSeq(Clock.left)
 
+	// Compare the grid by identity: its contents (and so its structural hash) change on every write.
+	override fun equals(other: Any?): Boolean =
+		other is MutableBoundedGridPoint<*> && p == other.p && g === other.g
+
+	override fun hashCode(): Int = 31 * p.hashCode() + System.identityHashCode(g)
+
 	override fun toString(): String {
 		return "MBGP(p=$p, v=$v)"
 	}
