@@ -558,13 +558,9 @@ public data class DijkstraResultAll<State>(
 
 	public fun getAllPathsSeq(): Sequence<List<State>> = sequence {
 		withLIFOList(endPoints.map { it.g() }) { path ->
-			val backs = backs[path.first()]
-			if (backs != null) {
-				for (back in backs) {
-					this@withLIFOList.yield(back.g() + path)
-				}
-			} else {
-				this@sequence.yield(path)
+			if (path.first() in startPoints) this@sequence.yield(path)
+			for (back in backs[path.first()].orEmpty()) {
+				this@withLIFOList.yield(back.g() + path)
 			}
 		}
 	}
@@ -572,9 +568,19 @@ public data class DijkstraResultAll<State>(
 
 
 // Kotlin does not support local functions in inline functions
-public fun <State> ____counts(state: State, pathCounts: MutableMap<State, Sint>, backs: MutableMap<State, MutableList<State>>): Sint {
+public fun <State> ____counts(
+	state: State,
+	pathCounts: MutableMap<State, Sint>,
+	backs: MutableMap<State, MutableList<State>>,
+	starts: Set<State>,
+	visiting: MutableSet<State> = mutableSetOf(),
+): Sint {
 	pathCounts[state]?.let { return it }
-	val cnt = backs[state]?.sumOf { ____counts(it, pathCounts, backs) } ?: 1.s  // start
+	check(visiting.add(state)) { "Zero-cost cycle through $state: infinitely many shortest paths" }
+	// a start is a path by itself, and can also be reached from another start at zero cost
+	val cnt = (if (state in starts) 1.s else 0.s) +
+		(backs[state]?.sumOf { ____counts(it, pathCounts, backs, starts, visiting) } ?: 0.s)
+	visiting.remove(state)
 	pathCounts[state] = cnt
 	return cnt
 }
@@ -597,13 +603,11 @@ public inline fun <State> dijkstraLAll(
 	val backs = mutableMapOf<State, MutableList<State>>()
 	var lowestCost: Sint? = null
 	val endPoints = mutableListOf<State>()
-	val finalized = mutableSetOf<State>()
 
 	while (queue.isNotEmpty()) {
 		val (current, currentCost) = queue.poll()
 		if (costs[current] != currentCost) continue
 		if (lowestCost != null && costs[current]!! > lowestCost) break
-		finalized += current
 		if (isEnd(current)) {
 			lowestCost = costs[current]
 			endPoints.add(current)
@@ -617,17 +621,17 @@ public inline fun <State> dijkstraLAll(
 				queue += next to newCost
 				// override the previous backs
 				backs[next] = mutableListOf(current)
-			} else if (previousCost == newCost && next !in finalized) {
-				// add to the previous backs
-				// (a zero-cost edge back into a finalized node would create a cycle in backs)
+			} else if (previousCost == newCost) {
+				// add to the previous backs (start nodes have none yet)
 				backs.getOrPut(next) { mutableListOf() } += current
 			}
 		}
 	}
 
 	val pathCounts = mutableMapOf<State, Sint>()
+	val startSet = starts.toSet()
 	val totalCount = endPoints.sumOf { i ->
-		____counts(i, pathCounts, backs)
+		____counts(i, pathCounts, backs, startSet)
 	}
 
 	return DijkstraResultAll(
@@ -659,13 +663,11 @@ public inline fun <State> dijkstraYLAll(
 	val backs = mutableMapOf<State, MutableList<State>>()
 	var lowestCost: Sint? = null
 	val endPoints = mutableListOf<State>()
-	val finalized = mutableSetOf<State>()
 
 	while (queue.isNotEmpty()) {
 		val (current, currentCost) = queue.poll()
 		if (costs[current] != currentCost) continue
 		if (lowestCost != null && costs[current]!! > lowestCost) break
-		finalized += current
 		if (isEnd(current)) {
 			lowestCost = costs[current]
 			endPoints.add(current)
@@ -679,17 +681,17 @@ public inline fun <State> dijkstraYLAll(
 				queue += next to newCost
 				// override the previous backs
 				backs[next] = mutableListOf(current)
-			} else if (previousCost == newCost && next !in finalized) {
-				// add to the previous backs
-				// (a zero-cost edge back into a finalized node would create a cycle in backs)
+			} else if (previousCost == newCost) {
+				// add to the previous backs (start nodes have none yet)
 				backs.getOrPut(next) { mutableListOf() } += current
 			}
 		}
 	}
 
 	val pathCounts = mutableMapOf<State, Sint>()
+	val startSet = starts.toSet()
 	val totalCount = endPoints.sumOf { i ->
-		____counts(i, pathCounts, backs)
+		____counts(i, pathCounts, backs, startSet)
 	}
 
 	return DijkstraResultAll(
