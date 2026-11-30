@@ -14,7 +14,7 @@ public inline fun loop(block: (Int) -> Unit): Nothing {
 public fun block(b: () -> Unit): Unit = b()
 
 public fun hammingDistance(a: Collection<*>, b: Collection<*>): Int =
-	a.zip(b) { a1, b1 -> (a1 == b1) }.count { it } + abs(a.size - b.size)
+	a.zip(b) { a1, b1 -> (a1 != b1) }.count { it } + abs(a.size - b.size)
 
 public fun editDistance(a: Iterable<*>, b: Iterable<*>): Int {
 	val al = (a as? List<*>) ?: a.toList()
@@ -58,6 +58,8 @@ public fun len(lst: Collection<*>): Int = lst.size
 public inline fun <T> List<T>.bsLast(lower: Int = 0, upper: Int = this.lastIndex, predicate: (T) -> Boolean): T {
 	if (!predicate(this[lower]))
 		error("predicate fails on first element")
+	if (predicate(this[upper]))
+		return this[upper]
 
 	var low = lower
 	var high = upper
@@ -74,6 +76,8 @@ public inline fun <T> List<T>.bsLast(lower: Int = 0, upper: Int = this.lastIndex
 public inline fun <T> List<T>.bsFirst(lower: Int = 0, upper: Int = this.lastIndex, predicate: (T) -> Boolean): T {
 	if (!predicate(this[upper]))
 		error("predicate fails on last element")
+	if (predicate(this[lower]))
+		return this[lower]
 
 	var low = lower
 	var high = upper
@@ -127,7 +131,7 @@ public inline fun bsLastI(lower: Int? = null, upper: Int? = null, predicate: (In
 
 	// invariant: predicate(low) is true, predicate(high) is false
 	while (high > low + 1) {
-		val mid = (low + high) / 2
+		val mid = floorAverage(low, high)
 		if (predicate(mid))
 			low = mid
 		else
@@ -174,7 +178,7 @@ public inline fun bsFirstI(lower: Int? = null, upper: Int? = null, predicate: (I
 
 	// invariant: predicate(low) is false, predicate(high) is true
 	while (high > low + 1) {
-		val mid = (low + high) / 2
+		val mid = floorAverage(low, high)
 		if (predicate(mid))
 			high = mid
 		else
@@ -221,7 +225,7 @@ public inline fun bsLastL(lower: Long? = null, upper: Long? = null, predicate: (
 
 	// invariant: predicate(low) is true, predicate(high) is false
 	while (high > low + 1) {
-		val mid = (low + high) / 2
+		val mid = floorAverage(low, high)
 		if (predicate(mid))
 			low = mid
 		else
@@ -232,7 +236,7 @@ public inline fun bsLastL(lower: Long? = null, upper: Long? = null, predicate: (
 
 public inline fun bsFirstL(lower: Long? = null, upper: Long? = null, predicate: (Long) -> Boolean): Long {
 	var low: Long = lower ?: 0
-	if (lower == null)
+	if (lower == null) {
 		if (predicate(0)) {
 			low = -1
 			while (predicate(low)) {
@@ -246,8 +250,9 @@ public inline fun bsFirstL(lower: Long? = null, upper: Long? = null, predicate: 
 			}
 		} else if (predicate(low))
 			error("predicate succeeds on low")
-	else if (predicate(low))
+	} else if (predicate(low)) {
 		return low
+	}
 
 	var high: Long = upper ?: 1
 	if (upper == null)
@@ -265,7 +270,7 @@ public inline fun bsFirstL(lower: Long? = null, upper: Long? = null, predicate: 
 
 	// invariant: predicate(low) is false, predicate(high) is true
 	while (high > low + 1) {
-		val mid = (low + high) / 2
+		val mid = floorAverage(low, high)
 		if (predicate(mid))
 			high = mid
 		else
@@ -314,7 +319,7 @@ public fun bsLast(lower: Sint? = null, upper: Sint? = null, predicate: (Sint) ->
 
 	// invariant: predicate(low) is true, predicate(high) is false
 	while (high > low + 1) {
-		val mid = (low + high) / 2
+		val mid = floorAverage(low, high)
 		if (predicate(mid))
 			low = mid
 		else
@@ -363,7 +368,7 @@ public inline fun bsFirst(lower: Sint? = null, upper: Sint? = null, predicate: (
 
 	// invariant: predicate(low) is false, predicate(high) is true
 	while (high > low + 1) {
-		val mid = (low + high) / 2
+		val mid = floorAverage(low, high)
 		if (predicate(mid))
 			high = mid
 		else

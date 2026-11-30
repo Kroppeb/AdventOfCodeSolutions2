@@ -44,6 +44,11 @@ public fun gcd(vararg e: Long): Long = e.toList().gcd()
 @Suppress("FINAL_UPPER_BOUND")
 public fun <TSint : Sint> gcd(vararg e: TSint): Sint = e.toList().gcd()
 
+// floor((a + b) / 2) without overflowing: shared bits plus half of the differing bits
+public fun floorAverage(a: Int, b: Int): Int = (a and b) + ((a xor b) shr 1)
+public fun floorAverage(a: Long, b: Long): Long = (a and b) + ((a xor b) shr 1)
+public fun floorAverage(a: Sint, b: Sint): Sint = (a and b) + ((a xor b) shr 1)
+
 public fun lcm(a: Int, b: Int): Int = lcm(a.s, b.s).i
 public fun lcm(a: Long, b: Long): Long = lcm(a.s, b.s).l
 public fun lcm(a: Sint, b: Sint): Sint = a / gcd(a, b) * b
@@ -220,6 +225,7 @@ public fun Long.pow(x: Long): Long = this.s.pow(x.s).l
 public fun Long.powMod(x: Int, y: Long): Long = this.s.powMod(x.s, y.s).l
 
 public fun Int.primeFactors(): List<Pair<Int, Int>> {
+	require(this > 0) { "$this has no prime factorization" }
 	val factors = mutableListOf<Pair<Int, Int>>()
 	var n = this
 	for (i in listOf(2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97) + (101..ceil(1 + sqrt(n.toDouble())).toInt() step 2)) {
@@ -230,6 +236,8 @@ public fun Int.primeFactors(): List<Pair<Int, Int>> {
 		}
 		if (count > 0) factors.add(i to count)
 	}
+	// at most one prime factor exceeds the square root
+	if (n > 1) factors.add(n to 1)
 	return factors
 }
 
@@ -307,49 +315,18 @@ public fun crtE(values: List<Pair<Sint, Sint>>): Pair<Sint, Sint> {
 		}
 	}
 
-//	require(values.pairWise().all { gcd(it.first.second, it.second.second) == 1.s }) { "Not pairwise coprime" }
-	val simplified_values = simplifyCrt(values) ?: throw IllegalArgumentException("Not solvable coprime")
-
-	val md = simplified_values.map { it.second }.product()
-	val mds = simplified_values.map { md / it.second }
-	val ys = mds.zip(simplified_values) { mul, value -> value.first * mul.modInv(value.second) * mul }
-	val sum = ys.sum()
-	return sum mod md to md
-}
-
-public fun simplifyCrt(values: List<Pair<Sint, Sint>>): List<Pair<Sint, Sint>>? {
-	// split into coprime divisors. if that is impossible (eg 2 mod 4 and 3 mod 6) return null
-	val res = mutableListOf<Pair<Sint, Sint>>()
-
-	val queue = ArrayDeque(values)
-
-	while (queue.isNotEmpty()) {
-		var (a, b) = queue.removeFirst()
-
-		for (i in res.indices) {
-			var (c, d) = res[i]
-			if (d == 1.s) continue
-			if (a == c && b == d) {
-				b = 1.s
-				break
-			}
-			val gcd = gcd(b, d)
-			if (gcd == 1.s) continue
-			if (a % gcd != c % gcd) return null // no solution
-			b /= gcd
-			d /= gcd
-			queue.add(a % gcd to gcd)
-			res[i] = c % d to d
-			if (b == 1.s) break
-			queue.add(a % b to b)
-		}
-
-		if (b != 1.s) {
-			res.add(a to b)
-		}
+	var (a1, m1) = 0.s to 1.s
+	for ((a2, m2) in values) {
+		// generalized CRT: the moduli don't need to be coprime
+		val g = gcd(m1, m2)
+		if (!((a2 - a1) divBy g)) throw IllegalArgumentException("Not solvable")
+		val m2g = m2 / g
+		val k = ((a2 - a1) / g mod m2g) * ((m1 / g) mod m2g).modInv(m2g) mod m2g
+		a1 += m1 * k
+		m1 *= m2g
+		a1 = a1 mod m1
 	}
-
-	return res.filter { it.second != 1.s }.map { (a, b) -> a % b to b }
+	return a1 to m1
 }
 
 /**

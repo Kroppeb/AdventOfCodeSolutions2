@@ -339,7 +339,7 @@ class GraphBuilder<T> {
 
 	fun build(): CGraph<T> {
 		require(built == null) { "Graph already built" }
-		return CGraph(neighbours)
+		return CGraph(neighbours).also { built = it }
 	}
 }
 
