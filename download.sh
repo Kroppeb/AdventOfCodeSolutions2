@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Set the year and day variables
-YEAR=2024
+YEAR=2026
 DAY=1
 SLEEP_TIME=20
 
