@@ -1,6 +1,7 @@
 package iterators
 
 class RepeatingListIterator<out T>(private val source: List<T>) : ListIterator<T> {
+	// index of the element returned by the next call to next()
 	var index = 0
 
 	override fun hasNext(): Boolean =
@@ -8,8 +9,10 @@ class RepeatingListIterator<out T>(private val source: List<T>) : ListIterator<T
 
 
 	override fun next(): T {
-		index = nextIndex()
-		return source[index]
+		if (source.isEmpty()) throw NoSuchElementException()
+		val result = source[index]
+		index = if (index == source.lastIndex) 0 else index + 1
+		return result
 	}
 
 	/**
@@ -21,25 +24,21 @@ class RepeatingListIterator<out T>(private val source: List<T>) : ListIterator<T
 	/**
 	 * Returns the index of the element that would be returned by a subsequent call to [next].
 	 */
-	override fun nextIndex(): Int = if (index > source.size)
-		0
-	else
-		index + 1
+	override fun nextIndex(): Int = index
 
 	/**
 	 * Returns the previous element in the iteration and moves the cursor position backwards.
 	 */
 	override fun previous(): T {
+		if (source.isEmpty()) throw NoSuchElementException()
 		index = previousIndex()
 		return source[index]
 	}
 
-			/**
-			 * Returns the index of the element that would be returned by a subsequent call to [previous].
-			 */
-			override
-
-	fun previousIndex(): Int = if (index == 0)
+	/**
+	 * Returns the index of the element that would be returned by a subsequent call to [previous].
+	 */
+	override fun previousIndex(): Int = if (index == 0)
 		source.size - 1
 	else
 		index - 1

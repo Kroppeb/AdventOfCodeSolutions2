@@ -14,6 +14,7 @@ public class BoundsTree<B : BoundsN<B, P>, P:PointN<P>, S>(public val bounds: B,
 		require(bounds.contains(newBounds)) { "Bounds $newBounds is not contained in $bounds" }
 		if (this.bounds == newBounds) {
 			this.state = newState
+			children.clear()
 			return
 		} else if (children.isEmpty()) {
 			if (state == newState) return

@@ -597,11 +597,13 @@ public inline fun <State> dijkstraLAll(
 	val backs = mutableMapOf<State, MutableList<State>>()
 	var lowestCost: Sint? = null
 	val endPoints = mutableListOf<State>()
+	val finalized = mutableSetOf<State>()
 
 	while (queue.isNotEmpty()) {
 		val (current, currentCost) = queue.poll()
 		if (costs[current] != currentCost) continue
 		if (lowestCost != null && costs[current]!! > lowestCost) break
+		finalized += current
 		if (isEnd(current)) {
 			lowestCost = costs[current]
 			endPoints.add(current)
@@ -615,9 +617,10 @@ public inline fun <State> dijkstraLAll(
 				queue += next to newCost
 				// override the previous backs
 				backs[next] = mutableListOf(current)
-			} else if (previousCost == newCost) {
+			} else if (previousCost == newCost && next !in finalized) {
 				// add to the previous backs
-				backs[next]!! += current
+				// (a zero-cost edge back into a finalized node would create a cycle in backs)
+				backs.getOrPut(next) { mutableListOf() } += current
 			}
 		}
 	}
@@ -656,11 +659,13 @@ public inline fun <State> dijkstraYLAll(
 	val backs = mutableMapOf<State, MutableList<State>>()
 	var lowestCost: Sint? = null
 	val endPoints = mutableListOf<State>()
+	val finalized = mutableSetOf<State>()
 
 	while (queue.isNotEmpty()) {
 		val (current, currentCost) = queue.poll()
 		if (costs[current] != currentCost) continue
 		if (lowestCost != null && costs[current]!! > lowestCost) break
+		finalized += current
 		if (isEnd(current)) {
 			lowestCost = costs[current]
 			endPoints.add(current)
@@ -674,9 +679,10 @@ public inline fun <State> dijkstraYLAll(
 				queue += next to newCost
 				// override the previous backs
 				backs[next] = mutableListOf(current)
-			} else if (previousCost == newCost) {
+			} else if (previousCost == newCost && next !in finalized) {
 				// add to the previous backs
-				backs[next]!! += current
+				// (a zero-cost edge back into a finalized node would create a cycle in backs)
+				backs.getOrPut(next) { mutableListOf() } += current
 			}
 		}
 	}

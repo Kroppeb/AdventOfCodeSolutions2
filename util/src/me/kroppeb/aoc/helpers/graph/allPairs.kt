@@ -3,16 +3,22 @@ package me.kroppeb.aoc.helpers.graph
 import me.kroppeb.aoc.helpers.sint.Sint
 import me.kroppeb.aoc.helpers.sint.s
 
-fun <T> CGraph<T>.allPairsShortestPath(): Map<Pair<T, T>, Sint> {
-	val dist = values.associateWith { mutableMapOf<T, Sint>() }.toMutableMap()
+private fun <T> CGraph<T>.initialDistances(): Map<T, MutableMap<T, Sint>> {
+	val dist = values.associateWith { mutableMapOf<T, Sint>() }
 	for (node in values) {
 		dist[node]!![node] = 0.s
 	}
 	for (node in values) {
 		for ((neighbour, cost) in neighbours[node]!!) {
-			dist[node]!![neighbour] = cost
+			// a self-loop must not replace the 0 distance
+			dist[node]!!.merge(neighbour, cost) { a, b -> minOf(a, b) }
 		}
 	}
+	return dist
+}
+
+fun <T> CGraph<T>.allPairsShortestPath(): Map<Pair<T, T>, Sint> {
+	val dist = initialDistances()
 	for (k in values) {
 		for (i in values) {
 			for (j in values) {
@@ -34,15 +40,7 @@ fun <T> CGraph<T>.roi(predicate: (GNode<T>) -> Boolean): CGraph<T> { // also rem
 	val keep = nodes.filter(predicate).map { it.value }.toSet()
 	val remove = values - keep
 
-	val dist = values.associateWith { mutableMapOf<T, Sint>() }.toMutableMap()
-	for (node in values) {
-		dist[node]!![node] = 0.s
-	}
-	for (node in values) {
-		for ((neighbour, cost) in neighbours[node]!!) {
-			dist[node]!![neighbour] = cost
-		}
-	}
+	val dist = initialDistances()
 	for (k in remove) {
 		// we don't do a full all pairs shortest path, instead we only iterate over the nodes we want to remove
 		for (i in values) {
@@ -59,7 +57,6 @@ fun <T> CGraph<T>.roi(predicate: (GNode<T>) -> Boolean): CGraph<T> { // also rem
 
 	return dist
 		.filterKeys { it in keep }
-		.flatMap { (a, b) -> b.filterKeys { it in keep && it != a }.map { (c, d) -> (a to c) to d } }
-		.toMap()
+		.mapValues { (a, b) -> b.filterKeys { it in keep && it != a } }
 		.toCGraph()
 }

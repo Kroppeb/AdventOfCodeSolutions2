@@ -1,7 +1,10 @@
 import me.kroppeb.aoc.helpers.crtE
 import me.kroppeb.aoc.helpers.floorAverage
 import me.kroppeb.aoc.helpers.hammingDistance
+import me.kroppeb.aoc.helpers.modInv
 import me.kroppeb.aoc.helpers.primeFactors
+import me.kroppeb.aoc.helpers.sint.modInv
+import me.kroppeb.aoc.helpers.sint.powMod
 import me.kroppeb.aoc.helpers.sint.s
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,6 +37,17 @@ class MathTest {
 	@Test
 	fun `hamming distance counts differences`() {
 		assertEquals(1, hammingDistance(listOf(1, 2, 3), listOf(1, 2, 4)))
+	}
+
+	@Test
+	fun `modular inverse of a negative number`() {
+		assertEquals(2.s, (-3).s.modInv(7.s))
+		assertEquals(6, (-1).modInv(7))
+	}
+
+	@Test
+	fun `powMod with a base larger than the modulus`() {
+		assertEquals(4.s, 5_000_000_000.s.powMod(2.s, 7.s))
 	}
 
 	@Test

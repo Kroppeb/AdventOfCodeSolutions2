@@ -11,7 +11,10 @@ class RepeatingIterator<out T>(private val source: Iterable<T>) : Iterator<T> {
 				current.hasNext()
 			}
 
-	override fun next(): T = current.next()
+	override fun next(): T {
+		if (!hasNext()) throw NoSuchElementException()
+		return current.next()
+	}
 }
 
 fun <T>Iterable<T>.repeatingIterator() = RepeatingIterator(this)

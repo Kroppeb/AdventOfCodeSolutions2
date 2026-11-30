@@ -13,7 +13,7 @@ fun <T> Sequence<T>.cycle() = sequence { while(true) yieldAll(this@cycle) }
 fun <T> repeat(value: T) = sequence { while (true) yield(value) }
 fun <T> repeat(value: T, count: Int) = sequence { repeat(count) { yield(value) } }
 
-fun <T>Iterable<T>.padRight(value:T) = this + repeat(value)
+fun <T>Iterable<T>.padRight(value:T) = asSequence() + repeat(value)
 fun <T>Sequence<T>.padRight(value:T) = this + repeat(value)
 
 fun <T>Iterable<T>.s() = asSequence()

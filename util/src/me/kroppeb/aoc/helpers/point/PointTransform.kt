@@ -60,19 +60,19 @@ public object PointTransformers {
 	}
 
 	public fun ne(from: Point, to: Point): PointReflector = PointReflector { p -> to + NE.reflect(p - from) }.also {
-		require(from.manDistTo(to) * 2 == from.chebyshevDistTo(to))
+		require(NE.reflect(to - from) == from - to)
 	}
 
 	public fun nw(from: Point, to: Point): PointReflector = PointReflector { p -> to + NW.reflect(p - from) }.also {
-		require(from.manDistTo(to) * 2 == from.chebyshevDistTo(to))
+		require(NW.reflect(to - from) == from - to)
 	}
 
 	public fun se(from: Point, to: Point): PointReflector = PointReflector { p -> to + SE.reflect(p - from) }.also {
-		require(from.manDistTo(to) * 2 == from.chebyshevDistTo(to))
+		require(SE.reflect(to - from) == from - to)
 	}
 
 	public fun sw(from: Point, to: Point): PointReflector = PointReflector { p -> to + SW.reflect(p - from) }.also {
-		require(from.manDistTo(to) * 2 == from.chebyshevDistTo(to))
+		require(SW.reflect(to - from) == from - to)
 	}
 
 	public fun point(from: Point, to: Point): PointReflector = PointReflector { p -> to + POINT.reflect(p - from) }

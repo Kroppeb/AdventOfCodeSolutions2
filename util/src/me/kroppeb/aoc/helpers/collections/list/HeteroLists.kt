@@ -152,7 +152,7 @@ data class Het6<out A, out B, out C, out D, out E, out F>(
 	override val x: D get() = d
 	override val y: E get() = e
 	override val z: F get() = f
-	override fun toList() = listOf(a, b, c, d, f)
+	override fun toList() = listOf(a, b, c, d, e, f)
 }
 
 data class Het7<out A, out B, out C, out D, out E, out F, out G>(
@@ -171,7 +171,7 @@ data class Het7<out A, out B, out C, out D, out E, out F, out G>(
 	override val x: E get() = e
 	override val y: F get() = f
 	override val z: G get() = g
-	override fun toList() = listOf(a, b, c, d, f, g)
+	override fun toList() = listOf(a, b, c, d, e, f, g)
 }
 
 data class Het8<out A, out B, out C, out D, out E, out F, out G, out H>(
@@ -192,7 +192,7 @@ data class Het8<out A, out B, out C, out D, out E, out F, out G, out H>(
 	override val x: F get() = f
 	override val y: G get() = g
 	override val z: H get() = h
-	override fun toList() = listOf(a, b, c, d, f, g, h)
+	override fun toList() = listOf(a, b, c, d, e, f, g, h)
 }
 
 data class Het9<out A, out B, out C, out D, out E, out F, out G, out H, out I>(
@@ -215,7 +215,7 @@ data class Het9<out A, out B, out C, out D, out E, out F, out G, out H, out I>(
 	override val x: G get() = g
 	override val y: H get() = h
 	override val z: I get() = i
-	override fun toList() = listOf(a, b, c, d, f, g, h, i)
+	override fun toList() = listOf(a, b, c, d, e, f, g, h, i)
 }
 
 data class Het10<out A, out B, out C, out D, out E, out F, out G, out H, out I, out J>(
@@ -240,7 +240,7 @@ data class Het10<out A, out B, out C, out D, out E, out F, out G, out H, out I, 
 	override val x: H get() = h
 	override val y: I get() = i
 	override val z: J get() = j
-	override fun toList() = listOf(a, b, c, d, f, g, h, i, j)
+	override fun toList() = listOf(a, b, c, d, e, f, g, h, i, j)
 }
 
 fun <A> HetL1<A>.first() = a

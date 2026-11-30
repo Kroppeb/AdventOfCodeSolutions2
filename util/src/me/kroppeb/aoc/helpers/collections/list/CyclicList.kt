@@ -29,15 +29,7 @@ class CyclicList<out T>(private val inner:List<T>) : List<T> , InfiniteList<T> {
 		TODO("Not yet implemented")
 	}
 
-	override fun subList(fromIndex: Int, toIndex: Int): List<T> {
-		val start = fromIndex mod inner.size
-		val end = toIndex mod inner.size
-		return if (start < end) {
-			inner.subList(start, end)
-		} else {
-			inner.subList(start, inner.size) + inner.subList(0, end)
-		}
-	}
+	override fun subList(fromIndex: Int, toIndex: Int): List<T> = (fromIndex until toIndex).map { this[it] }
 }
 
 fun <T>List<T>.cyclic():CyclicList<T> = CyclicList(this)

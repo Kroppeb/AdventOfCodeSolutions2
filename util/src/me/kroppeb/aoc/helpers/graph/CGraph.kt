@@ -5,7 +5,13 @@ package me.kroppeb.aoc.helpers.graph
 import me.kroppeb.aoc.helpers.sint.Sint
 import me.kroppeb.aoc.helpers.sint.s
 
-class CGraph<T>(val neighbours: Map<T, Map<T, Sint>>) {  // neighbours[a][b] is the cost of moving from a to b
+class CGraph<T>(neighbours: Map<T, Map<T, Sint>>) {
+	// neighbours[a][b] is the cost of moving from a to b. Nodes without outgoing edges get an empty map,
+	// so every node is a key.
+	val neighbours: Map<T, Map<T, Sint>> =
+		(neighbours.values.flatMapTo(mutableSetOf()) { it.keys } - neighbours.keys).let { sinks ->
+			if (sinks.isEmpty()) neighbours else neighbours + sinks.associateWith { emptyMap() }
+		}
 	private val nodeMap = neighbours.keys.associateWith { GNode(it) { this } }
 	val nodes: Collection<GNode<T>> get() = nodeMap.values.toSet()
 	val values: Set<T> get() = neighbours.keys

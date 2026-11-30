@@ -14,6 +14,7 @@ suspend infix fun <T> ReceiveChannel<T>.pipeTo(to: SendChannel<T>): ReceiveChann
 				overflow.send(j)
 		}
 	}
+	overflow.close()
 	return overflow
 }
 

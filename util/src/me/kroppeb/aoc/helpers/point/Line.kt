@@ -30,8 +30,8 @@ public data class LineN<P : PointN<P>>(
 		element == end -> true
 		// if it's on the extension of the line, but not on the line itself
 		//  then one of these 2 discrete angles will be the opposite of the step
-		(element - start).discreteAngle() != step -> false
-		(end - element).discreteAngle() != step -> false
+		(element - start).discreteAngle() != step.discreteAngle() -> false
+		(end - element).discreteAngle() != step.discreteAngle() -> false
 		else -> (element - start).manDist() divBy step.manDist()
 	}
 
@@ -69,6 +69,7 @@ public data class LineN<P : PointN<P>>(
 
 	public fun idxOf(element: P): Sint {
 		if (element !in this) return -1.s
+		if (element == start) return 0.s
 		val diff = element - start
 		return diff.manDist() / step.manDist()
 	}
@@ -106,7 +107,11 @@ public data class LineN<P : PointN<P>>(
 
 	override fun subList(fromIndex: Int, toIndex: Int): List<P> = subList(fromIndex.s, toIndex.s)
 
-	public fun subList(fromIndex: Sint, toIndex: Sint): List<P> = this[fromIndex..<toIndex]
+	// a LineN can't be empty
+	public fun subList(fromIndex: Sint, toIndex: Sint): List<P> {
+		require(fromIndex <= toIndex) { "fromIndex ($fromIndex) > toIndex ($toIndex)" }
+		return if (fromIndex == toIndex) emptyList() else this[fromIndex..<toIndex]
+	}
 
 	override fun iterator(): Iterator<P> = listIterator()
 
