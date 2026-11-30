@@ -1,4 +1,5 @@
 import me.kroppeb.aoc.helpers.crtE
+import me.kroppeb.aoc.helpers.floorAverage
 import me.kroppeb.aoc.helpers.hammingDistance
 import me.kroppeb.aoc.helpers.primeFactors
 import me.kroppeb.aoc.helpers.sint.s
@@ -33,5 +34,12 @@ class MathTest {
 	@Test
 	fun `hamming distance counts differences`() {
 		assertEquals(1, hammingDistance(listOf(1, 2, 3), listOf(1, 2, 4)))
+	}
+
+	@Test
+	fun `floorAverage at the edges of the range`() {
+		assertEquals(Int.MAX_VALUE - 1, floorAverage(Int.MAX_VALUE, Int.MAX_VALUE - 2))
+		assertEquals(-1, floorAverage(Int.MIN_VALUE, Int.MAX_VALUE))
+		assertEquals(-2, floorAverage(-3, 0))
 	}
 }

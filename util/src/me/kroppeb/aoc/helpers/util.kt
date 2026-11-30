@@ -131,7 +131,7 @@ public inline fun bsLastI(lower: Int? = null, upper: Int? = null, predicate: (In
 
 	// invariant: predicate(low) is true, predicate(high) is false
 	while (high > low + 1) {
-		val mid = (low and high) + ((low xor high) shr 1) // floor average, can't overflow
+		val mid = floorAverage(low, high)
 		if (predicate(mid))
 			low = mid
 		else
@@ -178,7 +178,7 @@ public inline fun bsFirstI(lower: Int? = null, upper: Int? = null, predicate: (I
 
 	// invariant: predicate(low) is false, predicate(high) is true
 	while (high > low + 1) {
-		val mid = (low and high) + ((low xor high) shr 1) // floor average, can't overflow
+		val mid = floorAverage(low, high)
 		if (predicate(mid))
 			high = mid
 		else
@@ -225,7 +225,7 @@ public inline fun bsLastL(lower: Long? = null, upper: Long? = null, predicate: (
 
 	// invariant: predicate(low) is true, predicate(high) is false
 	while (high > low + 1) {
-		val mid = (low and high) + ((low xor high) shr 1) // floor average, can't overflow
+		val mid = floorAverage(low, high)
 		if (predicate(mid))
 			low = mid
 		else
@@ -270,7 +270,7 @@ public inline fun bsFirstL(lower: Long? = null, upper: Long? = null, predicate: 
 
 	// invariant: predicate(low) is false, predicate(high) is true
 	while (high > low + 1) {
-		val mid = (low and high) + ((low xor high) shr 1) // floor average, can't overflow
+		val mid = floorAverage(low, high)
 		if (predicate(mid))
 			high = mid
 		else
@@ -319,7 +319,7 @@ public fun bsLast(lower: Sint? = null, upper: Sint? = null, predicate: (Sint) ->
 
 	// invariant: predicate(low) is true, predicate(high) is false
 	while (high > low + 1) {
-		val mid = (low and high) + ((low xor high) shr 1) // floor average, can't overflow
+		val mid = floorAverage(low, high)
 		if (predicate(mid))
 			low = mid
 		else
@@ -368,7 +368,7 @@ public inline fun bsFirst(lower: Sint? = null, upper: Sint? = null, predicate: (
 
 	// invariant: predicate(low) is false, predicate(high) is true
 	while (high > low + 1) {
-		val mid = (low and high) + ((low xor high) shr 1) // floor average, can't overflow
+		val mid = floorAverage(low, high)
 		if (predicate(mid))
 			high = mid
 		else

@@ -44,6 +44,11 @@ public fun gcd(vararg e: Long): Long = e.toList().gcd()
 @Suppress("FINAL_UPPER_BOUND")
 public fun <TSint : Sint> gcd(vararg e: TSint): Sint = e.toList().gcd()
 
+// floor((a + b) / 2) without overflowing: shared bits plus half of the differing bits
+public fun floorAverage(a: Int, b: Int): Int = (a and b) + ((a xor b) shr 1)
+public fun floorAverage(a: Long, b: Long): Long = (a and b) + ((a xor b) shr 1)
+public fun floorAverage(a: Sint, b: Sint): Sint = (a and b) + ((a xor b) shr 1)
+
 public fun lcm(a: Int, b: Int): Int = lcm(a.s, b.s).i
 public fun lcm(a: Long, b: Long): Long = lcm(a.s, b.s).l
 public fun lcm(a: Sint, b: Sint): Sint = a / gcd(a, b) * b
