@@ -1,3 +1,4 @@
+import os
 import time
 import requests
 from pathlib import Path
@@ -19,8 +20,8 @@ def extract_blocks(soup):
             blocks.append(code)
 
     print(f"found {len(blocks)} blocks")
-    for block in blocks:
-        print("-#" * 20 + "-")
+    for i, block in enumerate(blocks):
+        print("-#" * 8 + f" {i} " + "-#" * 8 + "-")
         print(block)
 
     return blocks
@@ -35,17 +36,24 @@ def extract_keywords(soup):
 
 
 def main():
-    time.sleep(SLEEP_TIME)
-
     # cache path
     cache_path = Path(f"solutions/resources/puzzles/{YEAR}/{DAY}.html")
 
-    if not cache_path.exists():
+    # part 2 only appears on the page once part 1 is solved, so refetch until the cache has it
+    if not cache_path.exists() or b'id="part2"' not in cache_path.read_bytes():
+        token = os.environ.get("AOC_SESSION_TOKEN")
+        if not token:
+            print("AOC_SESSION_TOKEN environment variable is not set")
+            return
+
+        if not cache_path.exists():
+            time.sleep(SLEEP_TIME)
+
         # download aoc puzzle article
         print("downloading aoc puzzle article")
         url = f"https://adventofcode.com/{YEAR}/day/{DAY}"
         agent = f"Mr. Kropp's automated download script part 2 using python and requests. Contact me at @kroppeb@tech.lgbt"
-        response = requests.get(url)
+        response = requests.get(url, headers={"User-Agent": agent, "Cookie": f"session={token}"})
         if response.status_code != 200:
             print("failed to download aoc puzzle article")
             return

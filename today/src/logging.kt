@@ -1,3 +1,4 @@
+import me.kroppeb.aoc.helpers.InputSettings
 import me.kroppeb.aoc.helpers.Loggable
 import java.awt.Toolkit
 import java.awt.datatransfer.Clipboard
@@ -18,7 +19,8 @@ fun <T> T.log(meta: String = ""): T {
 		_logIndex++
 	else
 		println("%03d %03d:\t$meta\t%s".format(_logIndex / 1000, _logIndex++ % 1000, this))
-	if (meta == "1" || meta == "2" || meta == "3") {
+	// an example answer must never end up ready to paste
+	if ((meta == "1" || meta == "2" || meta == "3") && !InputSettings.usingExample) {
 		setClipboard(this)
 	}
 	return this
