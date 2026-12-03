@@ -220,8 +220,11 @@ def build(module: str) -> tuple[str, str]:
     gradle = [str(ROOT / "gradlew.bat")] if os.name == "nt" else ["sh", str(ROOT / "gradlew")]
     result = subprocess.run(
         # Its own build directory, and a daemon the IDE never picks, so a build started from the IDE
-        # neither collides with this one nor makes it wait for a fresh daemon to start.
-        [*gradle, "-q", "--priority", "low", "-Paoc.buildDir=build/example-runner", f":{module}:printLaunchInfo"],
+        # neither collides with this one nor makes it wait for a fresh daemon to start. The task history
+        # in the project cache is keyed by task path, so sharing it would make each build see the other's
+        # outputs as stale and recompile everything.
+        [*gradle, "-q", "--priority", "low", "--project-cache-dir", "build/example-runner/gradle",
+         "-Paoc.buildDir=build/example-runner", f":{module}:printLaunchInfo"],
         cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace",
     )
     if result.returncode != 0:
