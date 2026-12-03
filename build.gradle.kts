@@ -38,4 +38,15 @@ allprojects {
 			freeCompilerArgs.add("-Xcontext-receivers")
 		}
 	}
+
+	// Used by example_runner.py to launch the compiled solution without going through Gradle for every example.
+	tasks.register("printLaunchInfo") {
+		val classpath = sourceSets.main.get().runtimeClasspath
+		val launcher = javaToolchains.launcherFor(java.toolchain)
+		dependsOn(tasks.classes)
+		doLast {
+			println(launcher.get().executablePath.asFile.absolutePath)
+			println(classpath.asPath)
+		}
+	}
 }

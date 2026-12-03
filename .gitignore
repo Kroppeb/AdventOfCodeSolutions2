@@ -35,3 +35,4 @@ bin/
 .gradle/
 build/
 !**/src/main/**/build/
+__pycache__/

@@ -1,5 +1,6 @@
 import me.kroppeb.aoc.helpers.InputSettings
 import me.kroppeb.aoc.helpers.Loggable
+import me.kroppeb.aoc.helpers.projectRoot
 import java.awt.Toolkit
 import java.awt.datatransfer.Clipboard
 import java.awt.datatransfer.StringSelection
@@ -22,11 +23,18 @@ fun <T> T.log(meta: String = ""): T {
 	// an example answer must never end up ready to paste
 	if ((meta == "1" || meta == "2" || meta == "3") && !InputSettings.usingExample) {
 		setClipboard(this)
+		markAnswerLogged()
 	}
 	return this
 }
 
 infix fun <T> T.log(meta: Any?): T = this.log(meta.toString())
+
+// tells example_runner.py that part 2 may be unlocked soon, so it starts refetching the puzzle page
+private fun markAnswerLogged() {
+	val marker = projectRoot()?.resolve("solutions/resources/answer-logged") ?: return
+	runCatching { marker.toFile().writeText(System.currentTimeMillis().toString()) }
+}
 
 private fun setClipboard(data: Any?) {
 	val s: String = if (data is Loggable) data.getCopyString() else data.toString()
