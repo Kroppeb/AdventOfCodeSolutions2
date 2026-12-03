@@ -47,11 +47,13 @@ public interface PointN<T : PointN<T>> {
 	public fun dist(): Double
 	public fun manDist(): Sint
 	public fun chebyshevDist(): Sint
+	public fun kingDist(): Sint = chebyshevDist()
 
 	public fun sqrDistTo(other: T): Sint = (this - other).sqrDist()
 	public fun distTo(other: T): Double = (this - other).dist()
 	public fun manDistTo(other: T): Sint = (this - other).manDist()
 	public fun chebyshevDistTo(other: T): Sint = (this - other).chebyshevDist()
+	public fun kingDist(other: T): Sint = chebyshevDistTo(other)
 
 	/**
 	 * includes self

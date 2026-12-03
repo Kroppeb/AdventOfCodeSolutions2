@@ -172,6 +172,46 @@ public data class Point(val x: Sint, val y: Sint) : PointN<Point>, Loggable {
 	public fun easts(): Sequence<Point> = this.sequence(Clock.right)
 	public fun wests(): Sequence<Point> = this.sequence(Clock.left)
 
+	public fun upsInc(): Sequence<Point> = this.northsInc()
+	public fun downsInc(): Sequence<Point> = this.southsInc()
+	public fun rightsInc(): Sequence<Point> = this.eastsInc()
+	public fun leftsInc(): Sequence<Point> = this.westsInc()
+
+	public fun ups(): Sequence<Point> = this.norths()
+	public fun downs(): Sequence<Point> = this.souths()
+	public fun rights(): Sequence<Point> = this.easts()
+	public fun lefts(): Sequence<Point> = this.wests()
+
+	public fun north(n: Sint): Point = this + Clock.up * n
+	public fun south(n: Sint): Point = this + Clock.down * n
+	public fun east(n: Sint): Point = this + Clock.right * n
+	public fun west(n: Sint): Point = this + Clock.left * n
+
+	public fun north(n: Int): Point = this.north(n.s)
+	public fun south(n: Int): Point = this.south(n.s)
+	public fun east(n: Int): Point = this.east(n.s)
+	public fun west(n: Int): Point = this.west(n.s)
+
+	public fun north(n: Long): Point = this.north(n.s)
+	public fun south(n: Long): Point = this.south(n.s)
+	public fun east(n: Long): Point = this.east(n.s)
+	public fun west(n: Long): Point = this.west(n.s)
+
+	public fun up(n: Sint): Point = this.north(n)
+	public fun down(n: Sint): Point = this.south(n)
+	public fun right(n: Sint): Point = this.east(n)
+	public fun left(n: Sint): Point = this.west(n)
+
+	public fun up(n: Int): Point = this.north(n)
+	public fun down(n: Int): Point = this.south(n)
+	public fun right(n: Int): Point = this.east(n)
+	public fun left(n: Int): Point = this.west(n)
+
+	public fun up(n: Long): Point = this.north(n)
+	public fun down(n: Long): Point = this.south(n)
+	public fun right(n: Long): Point = this.east(n)
+	public fun left(n: Long): Point = this.west(n)
+
 	override fun sign(): Point = x.sign() toP y.sign()
 	override fun isZero(): Boolean = x.isZero() && y.isZero()
 	override fun isAxisAligned(): Boolean = x.isZero() || y.isZero()

@@ -64,22 +64,20 @@ private val xxxxx = Clock(6, 3)
 //private val xxxxz = LoggerSettings.logNonAnswers(false)
 
 
-
 //@SkipOverflowChecks
 //@SkipDestructuringChecks
 private fun part1() {
 	var inp = getLines(2026, 3)
 	var hob = inp.grid()
 
-	hob.filter{it.v == '#'}.flatMap{
-		it.easts().filter{it.v == '#'}.map{l -> it to l}
-	}
-		.count { (tl, tr) ->
-			val s = tr - tl
-			val bl = tl.offsetOrNull(s.rotateClock()) ?:return@count false
-			val br = tr.offsetOrNull(s.rotateClock()) ?:return@count false
+	hob.filter { it.v == '#' }.flatMap {
+		it.easts().filter { it.v == '#' }.map { l -> it to l }
+	}.count { (tl, tr) ->
+		val s = tr - tl
+		val bl = tl.offsetOrNull(s.rotateClock()) ?: return@count false
+		val br = tr.offsetOrNull(s.rotateClock()) ?: return@count false
 
-			bl.v == '#' && br.v == '#'
+		bl.v == '#' && br.v == '#'
 	} log 1
 }
 
@@ -87,12 +85,12 @@ private fun part2() {
 	var inp = getLines(2026, 3)
 	var hob = inp.grid()
 
-	hob.filter{it.v == '#'}.orderedPairWise().count { (tl, tr) ->
-			val s = tr - tl
-			val bl = tl.offsetOrNull(s.rotateClock()) ?:return@count false
-			val br = tr.offsetOrNull(s.rotateClock()) ?:return@count false
+	hob.filter { it.v == '#' }.orderedPairWise().count { (tl, tr) ->
+		val s = tr - tl
+		val bl = tl.offsetOrNull(s.rotateClock()) ?: return@count false
+		val br = tr.offsetOrNull(s.rotateClock()) ?: return@count false
 
-			bl.v == '#' && br.v == '#'
+		bl.v == '#' && br.v == '#'
 	} / 4 log 2
 }
 

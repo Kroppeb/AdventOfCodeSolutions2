@@ -78,11 +78,25 @@ public data class BoundedGridPoint<T>(val p: Point, val v: T, val g: SimpleGrid<
 	public fun sqrDistTo(other: Point): Sint = (this.p - other).sqrDist()
 	public fun distTo(other: Point): Double = (this.p - other).dist()
 	public fun manDistTo(other: Point): Sint = (this.p - other).manDist()
+	public fun chebyshevDist(other: Point): Sint = (this.p - other).chebyshevDist()
+	public fun kingDistTo(other: Point): Sint = (this.p - other).kingDist()
+
 
 	public fun sqrDistTo(other: BoundedGridPoint<*>): Sint = (this.p - other.p).sqrDist()
 	public fun distTo(other: BoundedGridPoint<*>): Double = (this.p - other.p).dist()
 	public fun manDistTo(other: BoundedGridPoint<*>): Sint = (this.p - other.p).manDist()
+	public fun chebyshevDistDistTo(other: BoundedGridPoint<*>): Sint = (this.p - other.p).chebyshevDist()
+	public fun kingDistTo(other: BoundedGridPoint<*>): Sint = (this.p - other.p).kingDist()
 
+	public fun isWestOf(other: Point): Boolean = p.isWestOf(other)
+	public fun isEastOf(other: Point): Boolean = p.isEastOf(other)
+	public fun isNorthOf(other: Point): Boolean = p.isNorthOf(other)
+	public fun isSouthOf(other: Point): Boolean = p.isSouthOf(other)
+
+	public fun isWestOf(other: BoundedGridPoint<*>): Boolean = isWestOf(other.p)
+	public fun isEastOf(other: BoundedGridPoint<*>): Boolean = isEastOf(other.p)
+	public fun isNorthOf(other: BoundedGridPoint<*>): Boolean = isNorthOf(other.p)
+	public fun isSouthOf(other: BoundedGridPoint<*>): Boolean = isSouthOf(other.p)
 
 	public fun isLeftOf(other: Point): Boolean = p.isLeftOf(other)
 	public fun isRightOf(other: Point): Boolean = p.isRightOf(other)
@@ -125,6 +139,26 @@ public data class BoundedGridPoint<T>(val p: Point, val v: T, val g: SimpleGrid<
 	public fun southsSeq(): Sequence<BGP<T>> = sequenceSeq(Clock.down)
 	public fun eastsSeq(): Sequence<BGP<T>> = sequenceSeq(Clock.right)
 	public fun westsSeq(): Sequence<BGP<T>> = sequenceSeq(Clock.left)
+
+	public fun upsInc(): List<BoundedGridPoint<T>> = this.northsInc()
+	public fun downsInc(): List<BoundedGridPoint<T>> = this.southsInc()
+	public fun rightsInc(): List<BoundedGridPoint<T>> = this.eastsInc()
+	public fun leftsInc(): List<BoundedGridPoint<T>> = this.westsInc()
+
+	public fun ups(): List<BoundedGridPoint<T>> = this.norths()
+	public fun downs(): List<BoundedGridPoint<T>> = this.souths()
+	public fun rights(): List<BoundedGridPoint<T>> = this.easts()
+	public fun lefts(): List<BoundedGridPoint<T>> = this.wests()
+
+	public fun upsIncSeq(): Sequence<BoundedGridPoint<T>> = this.northsIncSeq()
+	public fun downsIncSeq(): Sequence<BoundedGridPoint<T>> = this.southsIncSeq()
+	public fun rightsIncSeq(): Sequence<BoundedGridPoint<T>> = this.eastsIncSeq()
+	public fun leftsIncSeq(): Sequence<BoundedGridPoint<T>> = this.westsIncSeq()
+
+	public fun upsSeq(): Sequence<BoundedGridPoint<T>> = this.northsSeq()
+	public fun downsSeq(): Sequence<BoundedGridPoint<T>> = this.southsSeq()
+	public fun rightsSeq(): Sequence<BoundedGridPoint<T>> = this.eastsSeq()
+	public fun leftsSeq(): Sequence<BoundedGridPoint<T>> = this.westsSeq()
 
 	override fun toString(): String {
 		return "BGP(p=$p, v=$v)"

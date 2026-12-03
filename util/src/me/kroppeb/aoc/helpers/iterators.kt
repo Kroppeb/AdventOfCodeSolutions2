@@ -1110,3 +1110,5 @@ public fun <K, V> MutableMap<K, V>.swap(keyA: K, keyB: K) {
 	this[keyA] = this.getOrElse(keyB) { throw IllegalArgumentException("Key $keyB not found") }
 	this[keyB] = temp
 }
+
+public inline fun <T,R> Iterable<T>.flatMapWithSource(mapper: (T) -> Iterable<R>): List<Pair<T, R>> = flatMap { mapper(it).map{ value -> it to value} }
