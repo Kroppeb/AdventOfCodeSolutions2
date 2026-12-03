@@ -68,7 +68,7 @@ private val xxxxx = Clock(6, 3)
 //@SkipOverflowChecks
 //@SkipDestructuringChecks
 private fun part1() {
-	var inp = getLines(2)
+	var inp = getLines(2026, 2)
 	var hob = inp.h().e()
 //	var hob = "obbvb".e()
 
@@ -93,7 +93,7 @@ private fun part1() {
 //@SkipOverflowChecks
 //@SkipDestructuringChecks
 private fun part2() {
-	var inp = getLines(2)
+	var inp = getLines(2026, 2)
 	var hob = inp.h().e()
 //	var hob = "roygbvroygbvroygbv".e()
 

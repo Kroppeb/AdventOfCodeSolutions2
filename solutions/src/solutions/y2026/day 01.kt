@@ -68,7 +68,7 @@ private val xxxxx = Clock(6, 3)
 //@SkipOverflowChecks
 //@SkipDestructuringChecks
 private fun part1() {
-	var inp = getLines(1)
+	var inp = getLines(2026, 1)
 	var hob = inp.sint()
 
 	hob.countEach().entries.sortedByDescending{ it.value }.take(3).map { it.key }.product() log 1
