@@ -219,7 +219,9 @@ def main_class(path: Path, source: str) -> str:
 def build(module: str) -> tuple[str, str]:
     gradle = [str(ROOT / "gradlew.bat")] if os.name == "nt" else ["sh", str(ROOT / "gradlew")]
     result = subprocess.run(
-        [*gradle, "-q", f":{module}:printLaunchInfo"],
+        # Its own build directory, and a daemon the IDE never picks, so a build started from the IDE
+        # neither collides with this one nor makes it wait for a fresh daemon to start.
+        [*gradle, "-q", "--priority", "low", "-Paoc.buildDir=build/example-runner", f":{module}:printLaunchInfo"],
         cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace",
     )
     if result.returncode != 0:

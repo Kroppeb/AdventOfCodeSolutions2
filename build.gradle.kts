@@ -13,6 +13,9 @@ allprojects {
 		mavenCentral()
 	}
 
+	// example_runner.py builds alongside the IDE; sharing build/ would make both compile into the same incremental caches
+	providers.gradleProperty("aoc.buildDir").orNull?.let { layout.buildDirectory = layout.projectDirectory.dir(it) }
+
 
 	val compilerPlugin by configurations.registering
 
