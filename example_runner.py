@@ -4,7 +4,7 @@
 # ///
 """Fetches today's puzzle and reruns the solution on every example whenever it changes.
 
-    uv run example_runner.py ["today/src/day xx.kt"] [--year 2026] [--day 3]
+    uv run example_runner.py ["today/src/day xx.kt"] [--year 2026] [--day 3] [--part 1]
 
 Started before a puzzle unlocks, it waits and fetches the input and page shortly after.
 While the cached page has no part 2 yet, it refetches it after a real answer is logged,
@@ -314,12 +314,16 @@ def execute(runs: list[Run], java: str, classpath: str, main: str, args, workdir
     return False
 
 
-def render(header: list[str], page: aoc_page.Page | None, runs: list[Run], fetcher: Fetcher | None):
+def render(header: list[str], page: aoc_page.Page | None, runs: list[Run], fetcher: Fetcher | None,
+           wanted_part: int | None):
     lines = list(header)
     if fetcher is not None and (status := fetcher.describe()):
         lines.append(status)
     if page is not None and page.answers:
-        part = len(page.answers)
+        # without --part, the part being solved is the last one on the page
+        part = min(wanted_part or len(page.answers), len(page.answers))
+        if part != (wanted_part or part):
+            lines.append(f"{YELLOW}part {wanted_part} is not on the cached page yet{RESET}")
         answers = page.answers[part - 1]
         shown = [f"{BOLD}{a}{RESET}" if i == len(answers.all) - 1 else a for i, a in enumerate(answers.all)]
         lines.append(f"{DIM}part {part} answers{RESET}  " + " ".join(shown))
@@ -398,7 +402,7 @@ def watch(args):
         page, runs = None, []
 
         def redraw():
-            render(header, page, runs, fetcher)
+            render(header, page, runs, fetcher, args.part)
 
         if day is None:
             header.append(f"{RED}No input call found, pass --day{RESET}")
@@ -435,6 +439,7 @@ def main():
     parser.add_argument("file", nargs="?", default="today/src/day xx.kt")
     parser.add_argument("--year", type=int)
     parser.add_argument("--day", type=int)
+    parser.add_argument("--part", type=int, choices=(1, 2), help="compare against this part (default: the last part on the page)")
     parser.add_argument("--timeout", type=float, default=10, help="seconds per example")
     parser.add_argument("--jobs", type=int, default=os.cpu_count())
     args = parser.parse_args()
