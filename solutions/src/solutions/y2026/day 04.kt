@@ -86,7 +86,7 @@ private fun part1() {
 			}}
 		}!!
 
-	}.log(0).sum() log 2
+	}.log(0).sum() log 1
 
 }
 //@SkipOverflowChecks
@@ -117,4 +117,5 @@ private fun part2() {
 fun main() {
 	println("Day 4: ")
 	part1()
+	part2()
 }
