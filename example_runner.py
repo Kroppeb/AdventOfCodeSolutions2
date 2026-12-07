@@ -59,6 +59,7 @@ DIM = "\x1b[2m"
 BOLD = "\x1b[1m"
 RESET = "\x1b[0m"
 
+SHOW_HIDDEN = False
 
 class BuildError(Exception):
     pass
@@ -78,15 +79,21 @@ class Run:
 
 
 def enter_pressed() -> bool:
+    global SHOW_HIDDEN
     if os.name == "nt":
         pressed = False
         while msvcrt.kbhit():
-            pressed |= msvcrt.getwch() in "\r\n"
+            key = msvcrt.getwch()
+            if key.lower() == "h":
+                SHOW_HIDDEN = not SHOW_HIDDEN
+            pressed |= key in "\r\n"
         return pressed
     if not sys.stdin.isatty():
         return False
     if select.select([sys.stdin], [], [], 0)[0]:
-        sys.stdin.readline()
+        if sys.stdin.readline().strip().lower() == "h":
+            SHOW_HIDDEN = not SHOW_HIDDEN
+            return False
         return True
     return False
 
@@ -139,9 +146,12 @@ class Fetcher:
             self.marker_stamp = stamp
             if self.missing_part2():
                 self.schedule(PART2_FETCH_DELAYS)
+        previous_visibility = SHOW_HIDDEN
         if enter_pressed():
             self.retries = 0
             self.schedule([0])
+        if previous_visibility != SHOW_HIDDEN:
+            return True
         now = time.monotonic()
         if not self.due:
             return False
@@ -345,7 +355,7 @@ def render(header: list[str], page: aoc_page.Page | None, runs: list[Run], fetch
 
         shown_runs = [
             r for r in runs
-            if not r.candidate.inline or r.answer is not None and mark(page, r.candidate, part, r.answer) == "strong"
+            if SHOW_HIDDEN or not r.candidate.inline or r.answer is not None and mark(page, r.candidate, part, r.answer) == "strong"
         ]
         hidden = len(runs) - len(shown_runs)
         rows = []
