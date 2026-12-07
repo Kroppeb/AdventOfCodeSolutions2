@@ -256,6 +256,22 @@ def wait_for_change(paths: list[Path], stamp: tuple, fetcher: Fetcher | None, re
     time.sleep(0.1)
 
 
+def shown_part(page: aoc_page.Page, wanted_part: int | None) -> int:
+    # without --part, the part being solved is the last one on the page
+    return min(wanted_part or len(page.answers), len(page.answers))
+
+
+def flash_red():
+    # clearing the screen fills it with the current background color
+    for _ in range(2):
+        sys.stdout.write("\x1b[41m\x1b[H\x1b[2J\x1b[0m")
+        sys.stdout.flush()
+        time.sleep(0.12)
+        sys.stdout.write("\x1b[H\x1b[2J")
+        sys.stdout.flush()
+        time.sleep(0.08)
+
+
 def mark(page: aoc_page.Page, candidate: aoc_page.Candidate, part: int, value: str) -> str:
     """'strong' when the value is the part's final answer or written right next to this input."""
     answers = page.answers[part - 1]
@@ -335,8 +351,7 @@ def render(header: list[str], page: aoc_page.Page | None, runs: list[Run], fetch
     if fetcher is not None and (status := fetcher.describe()):
         lines.append(status)
     if page is not None and page.answers:
-        # without --part, the part being solved is the last one on the page
-        part = min(wanted_part or len(page.answers), len(page.answers))
+        part = shown_part(page, wanted_part)
         if part != (wanted_part or part):
             lines.append(f"{YELLOW}part {wanted_part} is not on the cached page yet{RESET}")
         answers = page.answers[part - 1]
@@ -445,6 +460,11 @@ def watch(args):
                                redraw, watched, stamp, fetcher):
                         time.sleep(0.1)
                         continue
+                    part = shown_part(page, args.part) if page.answers else None
+                    if runs and part is not None and not any(
+                        r.answer is not None and mark(page, r.candidate, part, r.answer) == "strong" for r in runs
+                    ):
+                        flash_red()
         redraw()
         wait_for_change(watched, stamp, fetcher, redraw)
 
