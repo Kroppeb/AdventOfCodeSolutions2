@@ -206,7 +206,7 @@ internal class SintProgressionIterator(first: Sint, last: Sint, val step: Sint) 
 				hasWarnedAboutToBigIterator = true
 			} else if ((l - f) > Int.MAX_VALUE) {
 				System.err.println("Warning: You are using a SintProgressionIterator with a massive range")
-				error("a")
+//				error("a")
 				hasWarnedAboutToBigIterator = true
 			}
 		}
