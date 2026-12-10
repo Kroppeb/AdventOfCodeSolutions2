@@ -126,11 +126,13 @@ public inline fun <State> bfsL(
 	val back = mutableMapOf<State, State>()
 	var dist = -1.s
 
+	val progress = SearchProgress("bfs", "dist")
 	while (queue.isNotEmpty()) {
 //		if (dist % 100 == 0)
 //			println("dist:$dist, seen: ${seen.size}, queue: ${queue.size}")
 		dist++
 		for (current in queue) {
+		progress.tick(dist.l, seen.size, queue.size)
 			if (isEnd(current)) {
 				val path = backtrack(current, back)
 				return BfsResult(path)
@@ -169,6 +171,7 @@ public inline fun <State> bfsLDist(
 	val back = mutableMapOf<Pair<State, Int>, Pair<State, Int>>()
 	var dist = -1
 
+	val progress = SearchProgress("bfsDist", "dist")
 	while (queue.isNotEmpty()) {
 		// each dist needs its own "seen" set
 		seen.clear()
@@ -176,6 +179,7 @@ public inline fun <State> bfsLDist(
 //			println("dist:$dist, seen: ${seen.size}, queue: ${queue.size}")
 		dist++
 		for (current in queue) {
+		progress.tick(dist.toLong(), seen.size, queue.size)
 			if (isEnd(current, dist)) {
 				val path = backtrack(current to dist, back).map { it.first }
 				return BfsResult(path)
@@ -359,8 +363,10 @@ public inline fun <State> dijkstraL(
 	queue += starts.map { it to 0.s }
 	val back = mutableMapOf<State, State>()
 
+	val progress = SearchProgress("dijkstra", "cost")
 	while (queue.isNotEmpty()) {
 		val (current, currentCost) = queue.poll()
+		progress.tick(currentCost.l, costs.size, queue.size)
 		if (costs[current] != currentCost) continue
 		if (isEnd(current)) {
 			val path = backtrack(current, back)
@@ -399,8 +405,10 @@ public inline fun <State> dijkstraYL(
 	queue += starts.map { it to 0.s }
 	val back = mutableMapOf<State, State>()
 
+	val progress = SearchProgress("dijkstraY", "cost")
 	while (queue.isNotEmpty()) {
 		val (current, currentCost) = queue.poll()
+		progress.tick(currentCost.l, costs.size, queue.size)
 		if (costs[current] != currentCost) continue
 		if (isEnd(current)) {
 			val path = backtrack(current, back)
@@ -439,8 +447,10 @@ public inline fun <State> dijkstraLD(
 	queue += starts.map { it to 0.0 }
 	val back = mutableMapOf<State, State>()
 
+	val progress = SearchProgress("dijkstraD", "cost")
 	while (queue.isNotEmpty()) {
 		val (current, currentCost) = queue.poll()
+		progress.tick(currentCost, costs.size, queue.size)
 		if (costs[current] != currentCost) continue
 		if (isEnd(current)) {
 			val path = backtrack(current, back)
@@ -479,8 +489,10 @@ public inline fun <State> dijkstraLDist(
 	queue += starts.map { it to 0.s }
 	val back = mutableMapOf<State, State>()
 
+	val progress = SearchProgress("dijkstraDist", "cost")
 	while (queue.isNotEmpty()) {
 		val (current, currentCost) = queue.poll()
+		progress.tick(currentCost.l, costs.size, queue.size)
 		if (costs[current] != currentCost) continue
 		if (isEnd(current, currentCost)) {
 			val path = backtrack(current, back)
@@ -518,8 +530,10 @@ public inline fun <State> dijkstraLDDist(
 	queue += starts.map { it to 0.0 }
 	val back = mutableMapOf<State, State>()
 
+	val progress = SearchProgress("dijkstraDDist", "cost")
 	while (queue.isNotEmpty()) {
 		val (current, currentCost) = queue.poll()
+		progress.tick(currentCost, costs.size, queue.size)
 		if (costs[current] != currentCost) continue
 		if (isEnd(current, currentCost)) {
 			val path = backtrack(current, back)
@@ -645,8 +659,10 @@ public inline fun <State> dijkstraLAll(
 	var lowestCost: Sint? = null
 	val endPoints = mutableListOf<State>()
 
+	val progress = SearchProgress("dijkstraAll", "cost")
 	while (queue.isNotEmpty()) {
 		val (current, currentCost) = queue.poll()
+		progress.tick(currentCost.l, costs.size, queue.size)
 		if (costs[current] != currentCost) continue
 		if (lowestCost != null && costs[current]!! > lowestCost) break
 		if (isEnd(current)) {
@@ -705,8 +721,10 @@ public inline fun <State> dijkstraYLAll(
 	var lowestCost: Sint? = null
 	val endPoints = mutableListOf<State>()
 
+	val progress = SearchProgress("dijkstraYAll", "cost")
 	while (queue.isNotEmpty()) {
 		val (current, currentCost) = queue.poll()
+		progress.tick(currentCost.l, costs.size, queue.size)
 		if (costs[current] != currentCost) continue
 		if (lowestCost != null && costs[current]!! > lowestCost) break
 		if (isEnd(current)) {
@@ -752,8 +770,10 @@ public inline fun <State> floodFillL(starts: Iterable<State>, next: (State) -> I
 	val stack = starts.toMutableList()
 	val visited = mutableSetOf<State>()
 
+	val progress = SearchProgress("floodFill", "")
 	while (stack.isNotEmpty()) {
 		val current = stack.removeLast()
+		progress.tick(visited.size, stack.size)
 		if (!visited.add(current)) {
 			continue
 		}
@@ -883,3 +903,65 @@ public inline infix fun <State> PathingIdea<State>.dijkstraY(next: Yier<State, P
 public inline infix fun <State> PathingIdea<State>.dijkstraD(next: (State) -> Iterable<Pair<State, Double>>): DijkstraResultD<State>? = dijkstraLD(starts, endCheck, next)
 public inline infix fun <State> PathingIdea<State>.dijkstraAll(next: (State) -> Iterable<Pair<State, Sint>>): DijkstraResultAll<State> = dijkstraLAll(starts, endCheck, next)
 public inline infix fun <State> PathingIdea<State>.dijkstraYAll(next: Yier<State, Pair<State, Sint>>): DijkstraResultAll<State> = dijkstraYLAll(starts, endCheck, next)
+
+// --- A*: Dijkstra guided by an estimate of the remaining cost ---
+// Use when a correct search is just too big, like moving many robots at once (2026 d10). The estimate must never
+// overestimate the real remaining cost (e.g. the largest of the robots' own distances, from bfsDistancesL(targets)),
+// or the answer may not be the cheapest. `.cost` is the real cost and `.length` the number of steps, as for dijkstra.
+
+@PublishedApi
+internal class AStarEntry<State>(val state: State, val cost: Sint, val priority: Sint)
+
+public inline fun <State> aStar(
+	start: State,
+	isEnd: (State) -> Boolean,
+	estimate: (State) -> Sint,
+	next: (State) -> Iterable<Pair<State, Sint>>
+): DijkstraResult<State>? = aStarL(listOf(start), isEnd, estimate, next)
+
+public inline fun <State> aStarL(
+	starts: Iterable<State>,
+	isEnd: (State) -> Boolean,
+	estimate: (State) -> Sint,
+	next: (State) -> Iterable<Pair<State, Sint>>
+): DijkstraResult<State>? {
+	val costs = starts.associateWith { 0.s }.toMutableMap()
+	val queue = PriorityQueue<AStarEntry<State>>(compareBy { it.priority })
+	for (s in starts) queue += AStarEntry(s, 0.s, estimate(s))
+	val back = mutableMapOf<State, State>()
+
+	val progress = SearchProgress("aStar", "estimate")
+	while (queue.isNotEmpty()) {
+		val e = queue.poll()
+		progress.tick(e.priority.l, costs.size, queue.size)
+		val current = e.state
+		if (costs[current] != e.cost) continue
+		if (isEnd(current)) return DijkstraResult(backtrack(current, back), e.cost)
+
+		for ((n, step) in next(current)) {
+			val newCost = e.cost + step
+			val previousCost = costs[n]
+			if (previousCost == null || newCost < previousCost) {
+				costs[n] = newCost
+				queue += AStarEntry(n, newCost, newCost + estimate(n))
+				back[n] = current
+			}
+		}
+	}
+	return null
+}
+
+/** [aStar] where every step costs 1, so `next` returns plain states, like bfs. */
+public inline fun <State> aStarUnit(
+	start: State,
+	isEnd: (State) -> Boolean,
+	estimate: (State) -> Sint,
+	next: (State) -> Iterable<State>
+): DijkstraResult<State>? = aStarL(listOf(start), isEnd, estimate) { s -> next(s).map { it to 1.s } }
+
+public inline fun <State> aStarUnitL(
+	starts: Iterable<State>,
+	isEnd: (State) -> Boolean,
+	estimate: (State) -> Sint,
+	next: (State) -> Iterable<State>
+): DijkstraResult<State>? = aStarL(starts, isEnd, estimate) { s -> next(s).map { it to 1.s } }

@@ -123,6 +123,10 @@ Every one comes in four forms: `bfs(start, isEnd, next)`, `bfsL(starts, isEnd, n
 - `start pathTo end dfs { … }` — any path (not the shortest), same result type
 - `start pathTo end dijkstra { s -> s.next().map { it to 1.s } }` — `DijkstraResult?`; edge costs **must be Sint**
 - `res.cost` / `res.path` — `res log 1` copies the cost
+- **Dijkstra too slow? First suspect a bug** (it always was, until 2026 d10). Moving many robots at once: the state space blows up, so guide it:
+  `val h = bfsDistancesL(targets) { … }` then `aStarUnit(robots, { rs -> rs.all { it in targets } }, { rs -> rs.maxOf { h[it]!! } }) { rs -> moves(rs) }`
+  — `aStar(start, isEnd, estimate) { next with costs }` for weighted steps; the estimate must never overestimate; answer is `.length` (steps) or `.cost`
+- Searches running over 1 s print progress to stderr: a line for every new BFS layer / Dijkstra cost (at most 10/s), else one per second (depth, seen, queue, heap). A queue that doubles each line or a heap near its max means it won't finish. `SearchSettings.progressAfterMs = null` turns it off
 - `start pathTo end dijkstraY { s -> yield(s.fwd to 1.s); yield(s.turn to 1000.s) }` — Dijkstra with yield-style neighbours
 - `dijkstraD(...)` — Double costs; `dijkstraDist(start, { s, c -> }, { s, c -> })` — cost-aware callbacks
 - ★ `(start pathTo { it.p == end } dijkstraAll { … }).totalCount` — number of shortest paths
@@ -296,6 +300,7 @@ val (p, v) = z3 {
 - `InputSettings.useExample(n)` — run on scraped example block n (template line `xxxxt`)
 - ★ `val size = 71 ex 7` — left value on the real input, right value on an example (in a top-level val: below the `xxxxt` line)
 - `LoggerSettings.logNonAnswers(false)` — silence everything except `log 1`/`2`/`3`
+- Each log label prints at most 300 times, and only the first 300 distinct labels print; the rest are counted and summed up at exit. `LoggerSettings.maxPerLabel(5000)` / `maxLabels(n)` to raise. Answers always print
 - `Clock(6, 3)` — sets the directions (template line `xxxxx`); `Clock.up`, `Clock.right`
 - ★ `no()` — `error("no")` placeholder with type Nothing (`no(like = 0.s)` for a typed one)
 - `block { … }` — scoped block; `x.asEx(example)` — cast to the example's type

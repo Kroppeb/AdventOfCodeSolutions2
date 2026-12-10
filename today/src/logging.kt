@@ -12,15 +12,55 @@ object LoggerSettings {
 	fun logNonAnswers(log: Boolean) {
 		logNonAnswers = log
 	}
+
+	/** Non-answer logs per label (`log 0`, `log "x"`, …) after this many are counted but not printed. Answers always print. */
+	internal var maxPerLabel = 300
+	fun maxPerLabel(max: Int) {
+		maxPerLabel = max
+	}
+
+	/** Labels beyond this many distinct ones (e.g. `log "d$i"`) are counted but not printed. */
+	internal var maxLabels = 300
+	fun maxLabels(max: Int) {
+		maxLabels = max
+	}
 }
 
 
 private var _logIndex = 0
+private val _printedPerLabel = mutableMapOf<String, Int>()
+private val _hiddenPerLabel = linkedMapOf<String, Int>()
+private var _hiddenNewLabels = 0
+
+// labels over the per-label budget are reported one by one; labels over the label budget are lumped together
+private fun hide(meta: String, newLabel: Boolean) {
+	if (_hiddenPerLabel.isEmpty() && _hiddenNewLabels == 0)
+		Runtime.getRuntime().addShutdownHook(Thread {
+			val parts = _hiddenPerLabel.entries.sortedByDescending { it.value }.take(10).map { (k, v) -> "\"$k\" x$v" } +
+				(if (_hiddenNewLabels > 0) listOf("labels past the first ${LoggerSettings.maxLabels} x$_hiddenNewLabels") else emptyList())
+			val total = _hiddenPerLabel.values.sum() + _hiddenNewLabels
+			println("--- $total non-answer logs were hidden: ${parts.joinToString(", ")}${if (_hiddenPerLabel.size > 10) ", ..." else ""} ---")
+		})
+	if (newLabel) {
+		if (_hiddenNewLabels++ == 0)
+			println("--- more than ${LoggerSettings.maxLabels} log labels (\"$meta\" is the first hidden); hiding new labels (LoggerSettings.maxLabels) ---")
+	} else if (_hiddenPerLabel.merge(meta, 1, Int::plus) == 1)
+		println("--- log \"$meta\" printed ${LoggerSettings.maxPerLabel} times; hiding the rest (LoggerSettings.maxPerLabel) ---")
+}
+
 fun <T> T.log(meta: String = ""): T {
-	if (!LoggerSettings.logNonAnswers && !(meta == "1" || meta == "2" || meta == "3"))
-		_logIndex++
-	else
-		println("%03d %03d:\t$meta\t%s".format(_logIndex / 1000, _logIndex++ % 1000, this))
+	val isAnswer = meta == "1" || meta == "2" || meta == "3"
+	val printed = _printedPerLabel[meta]
+	when {
+		isAnswer -> println("%03d %03d:\t$meta\t%s".format(_logIndex / 1000, _logIndex++ % 1000, this))
+		!LoggerSettings.logNonAnswers -> _logIndex++
+		printed != null && printed >= LoggerSettings.maxPerLabel -> { _logIndex++; hide(meta, newLabel = false) }
+		printed == null && _printedPerLabel.size >= LoggerSettings.maxLabels -> { _logIndex++; hide(meta, newLabel = true) }
+		else -> {
+			_printedPerLabel[meta] = (printed ?: 0) + 1
+			println("%03d %03d:\t$meta\t%s".format(_logIndex / 1000, _logIndex++ % 1000, this))
+		}
+	}
 	if (meta == "1" || meta == "2" || meta == "3") {
 		val answer = answerString(this)
 		recordAnswer(meta, answer)

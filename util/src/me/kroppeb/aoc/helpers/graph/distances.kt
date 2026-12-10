@@ -17,10 +17,12 @@ public inline fun <State> bfsDistancesL(starts: Iterable<State>, maxDist: Sint? 
 	var frontier = starts.distinct()
 	for (s in frontier) dist[s] = 0.s
 	var d = 0.s
+	val progress = SearchProgress("bfsDistances", "dist")
 	while (frontier.isNotEmpty() && (maxDist == null || d < maxDist)) {
 		d += 1.s
 		val nextFrontier = mutableListOf<State>()
 		for (s in frontier) for (n in next(s)) {
+		progress.tick(d.l, dist.size, frontier.size)
 			if (n !in dist) {
 				dist[n] = d
 				nextFrontier += n
@@ -73,8 +75,10 @@ public inline fun <State> dijkstraDistancesL(starts: Iterable<State>, maxCost: S
 		best[s] = 0.s
 		queue += s to 0.s
 	}
+	val progress = SearchProgress("dijkstraDistances", "cost")
 	while (queue.isNotEmpty()) {
 		val (current, cost) = queue.poll()
+		progress.tick(cost.l, best.size, queue.size)
 		if (current in done || best[current] != cost) continue
 		done[current] = cost
 		for ((n, step) in next(current)) {
