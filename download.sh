@@ -2,7 +2,7 @@
 
 # Set the year and day variables
 YEAR=2026
-DAY=6
+DAY=10
 SLEEP_TIME=20
 
 # Get the current curl version

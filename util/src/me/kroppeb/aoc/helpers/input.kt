@@ -94,6 +94,12 @@ public object InputSettings {
 	}
 }
 
+/**
+ * The left value for the real input, the right one when running an example (`useExample(n)` or example_runner):
+ * `val size = 71 ex 7`. In a top-level `val`, put it below the `useExample` line: top-level vals initialise in order.
+ */
+public infix fun <T> T.ex(example: T): T = if (InputSettings.usingExample) example else this
+
 private var hasWarnedAboutExample = false
 
 private fun getExample(day: Int, block: Int): String {
@@ -363,8 +369,12 @@ public fun String.getDoubles(): Doubles = regexFloat.findAll(this).map { it.valu
 public fun String.getPosDoubles(): PosDoubles = regexPosFloat.findAll(this).map { it.value.toDouble() }.toList()
 public fun String.getWords(): Words = regexWord.findAll(this).map { it.value }.toList()
 public fun String.getAlphaNums(): AlphaNums = regexAlphaNum.findAll(this).map { it.value }.toList()
-public fun String.getPoints(): Points = getSints().chunked(2).filter{it.size == 2}.map{it.point()}
-public fun String.getPoints3D(): Points3D = getSints().chunked(3).filter{it.size == 3}.map{it.point3D()}
+public fun String.getPoints(): Points = getSints().also {
+	require(it.size % 2 == 0) { "${it.size} numbers can't pair up into points (one left over) in \"$this\"" }
+}.chunked(2).map { it.point() }
+public fun String.getPoints3D(): Points3D = getSints().also {
+	require(it.size % 3 == 0) { "${it.size} numbers can't group into 3D points (${it.size % 3} left over) in \"$this\"" }
+}.chunked(3).map { it.point3D() }
 
 @Deprecated("use sint() instead", ReplaceWith("sint()"))
 public fun String.int(): Int = getInt()!!

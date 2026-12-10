@@ -1,5 +1,6 @@
 dependencies {
 	api(libs.coroutines)
+	api(libs.z3)
 
 	testImplementation(kotlin("test"))
 

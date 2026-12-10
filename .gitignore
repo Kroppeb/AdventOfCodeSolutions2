@@ -36,3 +36,6 @@ bin/
 build/
 !**/src/main/**/build/
 __pycache__/
+
+# Kotlin compiler caches
+.kotlin/

@@ -120,12 +120,11 @@ public inline fun bsLastI(lower: Int? = null, upper: Int? = null, predicate: (In
 				else
 					error("predicate is even true for max int")
 		}
-	} else if (!predicate(high)) {
-		// When upper bound is provided and predicate is false at upper, return upper-1 or fail
-		if (predicate(high - 1)) return high - 1
-		error("predicate doesn't hold anywhere in range")
 	}
 
+	// an explicit lower bound must satisfy the predicate, or there is no answer
+	if (lower != null && !predicate(low))
+		error("predicate fails on lower bound $low")
 	if (predicate(high))
 		return high
 
@@ -215,11 +214,10 @@ public inline fun bsLastL(lower: Long? = null, upper: Long? = null, predicate: (
 				else
 					error("predicate is even true for max long")
 		}
-	else if (!predicate(high)) {
-		if (predicate(high - 1)) return high - 1
-		error("predicate doesn't hold anywhere in range")
-	}
 
+	// an explicit lower bound must satisfy the predicate, or there is no answer
+	if (lower != null && !predicate(low))
+		error("predicate fails on lower bound $low")
 	if (predicate(high))
 		return high
 
@@ -309,11 +307,11 @@ public fun bsLast(lower: Sint? = null, upper: Sint? = null, predicate: (Sint) ->
 				else
 					error("predicate is even true for max int")
 		}
-	} else if (!predicate(high)) {
-		if (predicate(high - 1.s)) return high - 1.s
-		error("predicate doesn't hold anywhere in range")
 	}
 
+	// an explicit lower bound must satisfy the predicate, or there is no answer
+	if (lower != null && !predicate(low))
+		error("predicate fails on lower bound $low")
 	if (predicate(high))
 		return high
 
@@ -474,36 +472,42 @@ public fun <T> List<T>.mut(): MList<T> = this.toMutableList()
 public fun <T> List<List<T>>.mut2(): MList<MList<T>> = this.map { it.mut() }.mut()
 public fun <T> List<List<List<T>>>.mut3(): MList<MList<MList<T>>> = this.map { it.mut2() }.mut()
 
-public inline fun <T> pureStateLoop(start: T, steps: Int, f: (T) -> T): T = pureStateLoop(start, steps, 0, f)
-
-public inline fun <T> pureStateLoop(start: T, steps: Int, skipSteps: Int, f: (T) -> T): T {
-	var id = 0
+/**
+ * The state after [steps] applications of [f], skipping ahead as soon as a state repeats (states need equals/hashCode).
+ * States before [skipSteps] are not remembered, for when the first few aren't part of the cycle yet.
+ */
+public inline fun <T> pureStateLoop(start: T, steps: Sint, skipSteps: Sint, f: (T) -> T): T {
+	require(steps >= 0.s) { "negative steps $steps" }
+	var id = 0.s
 	var state = start
-	val seen = mutableMapOf<T, Int>()
+	val seen = mutableMapOf<T, Sint>()
 	val reverse = mutableListOf<T>(start)
+	if (skipSteps <= 0.s) seen[start] = 0.s
 	while (id < steps) {
 		state = f(state)
-
 		id++
-
-		val prev = seen[state]
-		if (prev != null) {
-			val oo = steps mod (prev until id)
-
-			return reverse[oo]
-//			val diff = id - seen[state]!!
-//			val oo = (1_000_000_000 - seen[state]!!) % diff
-//			return seen.entries.find{it.value == seen[state]!! + oo}!!.key
+		if (id > skipSteps) {
+			val prev = seen[state]
+			if (prev != null) return reverse[(steps mod (prev until id)).i]
+			seen[state] = id
 		}
-
-		seen[state] = id
 		reverse.add(state)
 	}
 	return state
 }
 
+public inline fun <T> pureStateLoop(start: T, steps: Sint, f: (T) -> T): T = pureStateLoop(start, steps, 0.s, f)
+public inline fun <T> pureStateLoop(start: T, steps: Long, f: (T) -> T): T = pureStateLoop(start, steps.s, 0.s, f)
+public inline fun <T> pureStateLoop(start: T, steps: Int, f: (T) -> T): T = pureStateLoop(start, steps.s, 0.s, f)
+public inline fun <T> pureStateLoop(start: T, steps: Long, skipSteps: Int, f: (T) -> T): T = pureStateLoop(start, steps.s, skipSteps.s, f)
+public inline fun <T> pureStateLoop(start: T, steps: Int, skipSteps: Int, f: (T) -> T): T = pureStateLoop(start, steps.s, skipSteps.s, f)
+
 public inline fun <T> pureStateLoopScore(start: T, steps: Sint, f: (T) -> Pair<T, Sint>): Sint =
 	pureStateLoopScore(start, steps, 0.s, f)
+public inline fun <T> pureStateLoopScore(start: T, steps: Long, f: (T) -> Pair<T, Sint>): Sint =
+	pureStateLoopScore(start, steps.s, 0.s, f)
+public inline fun <T> pureStateLoopScore(start: T, steps: Int, f: (T) -> Pair<T, Sint>): Sint =
+	pureStateLoopScore(start, steps.s, 0.s, f)
 
 public inline fun <T> pureStateLoopScore(start: T, steps: Sint, skipSteps: Sint, f: (T) -> Pair<T, Sint>): Sint {
 	var id = 0.s

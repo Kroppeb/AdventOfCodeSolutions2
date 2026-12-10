@@ -255,7 +255,7 @@ private fun part2() {
 			}
 		}
 
-		val uf = UnionFind()
+		val uf = UnionFind<BGP<Char>>()
 		for ((k, cs) in known) {
 			for (point in cs) {
 				uf.join(k, point)

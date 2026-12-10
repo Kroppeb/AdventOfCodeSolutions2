@@ -34,6 +34,8 @@ else:
 
 ROOT = Path(__file__).resolve().parent
 LOG_LINE = re.compile(r"^\d{3} \d{3}:\t([123])\t(.*)$")
+# printed by today's `log` next to LOG_LINE: the answer as it would be pasted (a Point as "x,y"), on one line
+ANSWER_LINE = re.compile(r"^@@answer\t([123])\t(.*)$")
 # the first input read, e.g. `getLines(3)`, `getLines(2026, 3)` or `getData(202603)`
 INPUT_CALL = re.compile(r"\bget\w*\(\s*(\d+)\s*(?:,\s*(\d+)\s*)?\)")
 # puzzles unlock at midnight US Eastern, which is always standard time in December
@@ -283,8 +285,11 @@ def mark(page: aoc_page.Page, candidate: aoc_page.Candidate, part: int, value: s
 
 
 def finish(run: Run, out: Path, err: Path, timed_out: bool):
-    for line in out.read_text(errors="replace").splitlines():
-        if match := LOG_LINE.match(line):
+    lines = out.read_text(errors="replace").splitlines()
+    # solution files whose `log` predates ANSWER_LINE only print LOG_LINE, the value's toString
+    pattern = ANSWER_LINE if any(ANSWER_LINE.match(line) for line in lines) else LOG_LINE
+    for line in lines:
+        if match := pattern.match(line):
             run.answer = match[2]
             run.logged_part2 |= match[1] == "2"
     if timed_out:

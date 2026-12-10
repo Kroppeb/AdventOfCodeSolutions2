@@ -554,6 +554,47 @@ public data class DijkstraResultAll<State>(
 		return "DijkstraResult(cost=$cost, totalCount=$totalCount)"
 	}
 
+	/** Every state that lies on at least one cheapest path. */
+	public val onPaths: Set<State> by lazy {
+		val seen = endPoints.toMutableSet()
+		val todo = ArrayDeque(endPoints)
+		while (todo.isNotEmpty()) for (b in backs[todo.removeLast()].orEmpty()) if (seen.add(b)) todo += b
+		seen
+	}
+
+	/** Number of cheapest paths from a start to each state on a path (the same numbers as [counts]). */
+	public val pathsTo: Map<State, Sint> get() = counts
+
+	/** Number of cheapest paths from each state on a path to an end. */
+	public val pathsFrom: Map<State, Sint> by lazy {
+		val ends = endPoints.toSet()
+		val forward = mutableMapOf<State, MutableList<State>>()
+		for (s in onPaths) for (b in backs[s].orEmpty()) forward.getOrPut(b) { mutableListOf() } += s
+		val remaining = onPaths.associateWithTo(mutableMapOf()) { forward[it]?.size ?: 0 }
+		val result = onPaths.associateWithTo(mutableMapOf()) { if (it in ends) 1.s else 0.s }
+		val ready = ArrayDeque(remaining.filterValues { it == 0 }.keys)
+		var processed = 0
+		while (ready.isNotEmpty()) {
+			val s = ready.removeLast()
+			processed++
+			for (b in backs[s].orEmpty()) {
+				result[b] = result[b]!! + result[s]!!
+				val left = remaining[b]!! - 1
+				remaining[b] = left
+				if (left == 0) ready += b
+			}
+		}
+		check(processed == onPaths.size) { "Zero-cost cycle on a cheapest path: infinitely many paths" }
+		result
+	}
+
+	/**
+	 * How many of the cheapest paths pass through each state: `pathsTo × pathsFrom`.
+	 * Summing these per position double-counts a path that visits a position in two states (e.g. turning in place);
+	 * use `onPaths.map { it.first }.toSet()` when you only need which positions are used.
+	 */
+	public val visitCounts: Map<State, Sint> by lazy { onPaths.associateWith { counts[it]!! * pathsFrom[it]!! } }
+
 	public fun getAllPaths(): List<List<State>> = getAllPathsSeq().toList()
 
 	public fun getAllPathsSeq(): Sequence<List<State>> = sequence {

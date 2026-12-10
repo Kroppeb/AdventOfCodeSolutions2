@@ -427,9 +427,81 @@ public fun <T, R> Iterable<T>.cartesianProduct(other: Iterable<R>): List<Pair<T,
 public inline fun <T, R, S> Iterable<T>.cartesianProduct(other: Iterable<R>, transform: (T, R) -> S): List<S> =
 	flatMap { v -> other.map { transform(v, it) } }
 
-public fun <T> Iterable<T>.cartesianPower(count: Int): List<List<T>> = if (count < 1) emptyList() else cartesianPower1(count)
+public fun <T> Iterable<T>.cartesianPower(count: Int): List<List<T>> {
+	require(count >= 0) { "negative power $count" }
+	// x^0 is a single empty tuple, so e.g. an operator line with one number still gets evaluated once
+	return if (count == 0) listOf(emptyList()) else cartesianPower1(count)
+}
 internal fun <T> Iterable<T>.cartesianPower1(count: Int): List<List<T>> =
 	if (count == 1) this.map { listOf(it) } else cartesianPower1(count - 1).cartesianProduct(this) { a, b -> a + b }
+
+// --- lazy versions of the exponential helpers: same elements in the same order, built one at a time,
+// so `first { … }` stops early and nothing is stored. Each element is a fresh list.
+
+/** Lazy [cartesianPower]: every list of [count] items from this, the last position changing fastest. */
+public fun <T> Iterable<T>.cartesianPowerSeq(count: Int): Sequence<List<T>> {
+	require(count >= 0) { "negative power $count" }
+	val items = toList()
+	return sequence {
+		if (count > 0 && items.isEmpty()) return@sequence
+		val idx = IntArray(count)
+		while (true) {
+			yield(List(count) { items[idx[it]] })
+			var i = count - 1
+			while (i >= 0 && idx[i] == items.size - 1) idx[i--] = 0
+			if (i < 0) return@sequence
+			idx[i]++
+		}
+	}
+}
+
+/** Lazy [subSetsWithLength]: every choice of [n] items, keeping their order, in lexicographic order of position. */
+public fun <T> Iterable<T>.subSetsWithLengthSeq(n: Int): Sequence<List<T>> {
+	require(n >= 0) { "negative length $n" }
+	val items = toList()
+	return sequence {
+		if (n > items.size) return@sequence
+		val idx = IntArray(n) { it }
+		while (true) {
+			yield(List(n) { items[idx[it]] })
+			var i = n - 1
+			while (i >= 0 && idx[i] == items.size - n + i) i--
+			if (i < 0) return@sequence
+			idx[i]++
+			for (j in i + 1 until n) idx[j] = idx[j - 1] + 1
+		}
+	}
+}
+
+public fun <T> Iterable<T>.subSetsWithLengthSeq(n: Sint): Sequence<List<T>> = subSetsWithLengthSeq(n.i)
+
+/** Lazy [powerSet]: every subset, keeping the items' order; same order as [powerSet] (the first item acts as the highest bit). */
+public fun <T> Iterable<T>.powerSetSeq(): Sequence<List<T>> {
+	val items = toList()
+	require(items.size < 63) { "power set of ${items.size} items is too big to walk" }
+	val n = items.size
+	return (0L until (1L shl n)).asSequence().map { m -> items.filterIndexed { i, _ -> (m shr (n - 1 - i)) and 1L == 1L } }
+}
+
+/** Lazy [permutations], in the same order: lexicographic by position. */
+public fun <T> Iterable<T>.permutationsSeq(): Sequence<List<T>> {
+	val items = toList()
+	return sequence {
+		val n = items.size
+		val idx = IntArray(n) { it }
+		while (true) {
+			yield(List(n) { items[idx[it]] })
+			// next permutation of the positions
+			var i = n - 2
+			while (i >= 0 && idx[i] > idx[i + 1]) i--
+			if (i < 0) return@sequence
+			var j = n - 1
+			while (idx[j] < idx[i]) j--
+			idx[i] = idx[j].also { idx[j] = idx[i] }
+			idx.reverse(i + 1, n)
+		}
+	}
+}
 
 public inline fun <T1, T2, R> cartesianProductOf(v1: Iterable<T1>, v2: Iterable<T2>, transform: (T1, T2) -> R): List<R> =
 	v1.flatMap { i1 -> v2.map { i2 -> transform(i1, i2) } }
@@ -853,6 +925,7 @@ public inline fun <T, R, V> Pair<Iterable<T>, Iterable<R>>.zipped(transform: (T,
 
 public fun <T> Iterable<T>.rotateLeft(i: Int): List<T> {
 	val list = this.toList()
+	if (list.isEmpty()) return list
 	val shift = i mod list.size
 
 	return list.splitAt(shift).on { l, r -> r + l }
@@ -863,6 +936,7 @@ public fun <T> Iterable<T>.rotateRight(i: Int): List<T> = rotateLeft(-i)
 
 public fun <T> Iterable<T>.rotateLeft(i: Sint): List<T> {
 	val list = this.toList()
+	if (list.isEmpty()) return list
 	val shift = i mod list.size
 
 	return list.splitAt(shift).on { l, r -> r + l }
@@ -879,11 +953,13 @@ public fun String.splitAt(i: Sint): Pair<String, String> = take(i) to drop(i)
 public fun <T> Iterable<T>.split2(item: T): Pair<List<T>, List<T>> {
 	val list = this.toList()
 	val idx = list.indexOf(item)
-	return take(idx) to drop(idx + 1)
+	require(idx >= 0) { "split2: $item not found in $list" }
+	return list.take(idx) to list.drop(idx + 1)
 }
 
 public fun String.split2(item: String): Pair<String, String> {
 	val idx = indexOf(item)
+	require(idx >= 0) { "split2: \"$item\" not found in \"$this\"" }
 	return take(idx) to drop(idx + item.length)
 }
 

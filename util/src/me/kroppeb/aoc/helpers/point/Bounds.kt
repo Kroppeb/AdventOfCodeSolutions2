@@ -96,7 +96,8 @@ public data class Bounds(
 	val lowerLeft: Point get() = sw
 	val lowerRight: Point get() = se
 
-	override operator fun iterator(): Iterator<Point> = cartesianProductOf(xs, ys) { x, y -> x toP y }.iterator()
+	// lazy, so `bounds.first { … }` on a huge box stops early instead of building every point first
+	override operator fun iterator(): Iterator<Point> = iterator { for (x in xs) for (y in ys) yield(x toP y) }
 
 	val xSize: Sint get() = xs.sizeS
 	val ySize: Sint get() = ys.sizeS

@@ -5,10 +5,12 @@ annotations = "24.1.0"
 coroutines = "1.8.0-RC"
 
 aoc-plugin = "0.9.0"
+z3 = "5.3.3"
 
 
 [libraries]
 annotations = { module = "org.jetbrains:annotations", version.ref = "annotations" }
+z3 = { module = "tools.aqua:z3-turnkey", version.ref = "z3" }  # z3 with the native libraries bundled
 coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 
 aoc-plugin-annotations = { module = "com.sschr15.aoc:runtime-components", version.ref = "aoc-plugin" }

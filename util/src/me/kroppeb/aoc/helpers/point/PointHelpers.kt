@@ -174,7 +174,8 @@ public object PointOrdering {
 
 	public val SN: Comparator<Point> = NS.reversed()
 
-	public val EW: Comparator<Point> = Comparator<Point> { o1, o2 ->
+	// named like NS: the first letter comes first, so WE is west (left) to east, and NS_WE is reading order
+	public val WE: Comparator<Point> = Comparator<Point> { o1, o2 ->
 		when {
 			o1.isLeftOf(o2) -> -1
 			o1.isRightOf(o2) -> 1
@@ -182,7 +183,7 @@ public object PointOrdering {
 		}
 	}
 
-	public val WE: Comparator<Point> = EW.reversed()
+	public val EW: Comparator<Point> = WE.reversed()
 
 	public val NS_EW: Comparator<Point> = NS.thenComparing(EW)
 	public val NS_WE: Comparator<Point> = NS.thenComparing(WE)

@@ -12,7 +12,8 @@ class CGraph<T>(neighbours: Map<T, Map<T, Sint>>) {
 		(neighbours.values.flatMapTo(mutableSetOf()) { it.keys } - neighbours.keys).let { sinks ->
 			if (sinks.isEmpty()) neighbours else neighbours + sinks.associateWith { emptyMap() }
 		}
-	private val nodeMap = neighbours.keys.associateWith { GNode(it) { this } }
+	// this.neighbours: the property, which includes the sinks, not the constructor parameter
+	private val nodeMap = this.neighbours.keys.associateWith { GNode(it) { this } }
 	val nodes: Collection<GNode<T>> get() = nodeMap.values.toSet()
 	val values: Set<T> get() = neighbours.keys
 

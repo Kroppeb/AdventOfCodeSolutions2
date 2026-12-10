@@ -1,0 +1,218 @@
+
+Advent of Code
+
+    [About][Events][Shop][Settings][Log Out]
+
+Kroppeb (AoC++) 48*
+   0x0000|2024
+
+    [Calendar][AoC++][Sponsors][Leaderboard][Stats]
+
+Our sponsors help make Advent of Code possible:
+CodeCrafters.io - Build your own Interpreter, SQLite, or Git. =============== It's coding practice on steroids. ============== Try it out for free today >> =============== Bonus, solve this: PWFI YFRP, ZIK XVNVC% KTW GOXA MMQEMOTH
+
+Per Day: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24
+
+First hundred users to get both stars on Day 21:
+  1) Dec 21  00:23:01  dan-simon
+  2) Dec 21  00:31:10  Egor Kulikov (AoC++) (Sponsor)
+  3) Dec 21  00:33:18  abailey2020
+  4) Dec 21  00:33:45  XHRogerCao
+  5) Dec 21  00:35:47  boboquack
+  6) Dec 21  00:36:13  WYXkk
+  7) Dec 21  00:37:14  Justin Yokota
+  8) Dec 21  00:38:54  Golovanov399
+  9) Dec 21  00:39:42  Roman Elizarov (Sponsor)
+ 10) Dec 21  00:40:55  ZED.Charley William Thairo
+ 11) Dec 21  00:41:14  SeptaCube
+ 12) Dec 21  00:42:28  Etienne Vouga (AoC++)
+ 13) Dec 21  00:43:01  ericlovesmath
+ 14) Dec 21  00:43:21  Neel Shukla
+ 15) Dec 21  00:43:27  Alexander Haupt
+ 16) Dec 21  00:43:45  hyperneutrino (AoC++)
+ 17) Dec 21  00:44:01  Paras Ningune
+ 18) Dec 21  00:44:22  Charles Lien
+ 19) Dec 21  00:44:39  zacharybarbanell
+ 20) Dec 21  00:44:59  Alex Steele
+ 21) Dec 21  00:45:19  Victor Cheong
+ 22) Dec 21  00:45:23  Vince7778
+ 23) Dec 21  00:45:25  Subhargh
+ 24) Dec 21  00:46:15  Peter Cullen Burbery
+ 25) Dec 21  00:47:19  Satya Jhaveri
+ 26) Dec 21  00:47:30  lmBored
+ 27) Dec 21  00:47:36  David Whittaker (AoC++)
+ 28) Dec 21  00:47:58  Michael Broughton
+ 29) Dec 21  00:48:08  James Sorenson
+ 30) Dec 21  00:48:11  dnialh
+ 31) Dec 21  00:48:32  Hunter Gould
+ 32) Dec 21  00:48:55  Chara
+ 33) Dec 21  00:49:00  Saqlain Abid
+ 34) Dec 21  00:49:05  Jorn de Jong
+ 35) Dec 21  00:49:12  Ben Zydney
+ 36) Dec 21  00:49:21  KedharnadhKamatham
+ 37) Dec 21  00:49:37  Sreekanth Krishnankutty
+ 38) Dec 21  00:49:51  kkmonlee (Sponsor)
+ 39) Dec 21  00:49:52  RangerMcSexy
+ 40) Dec 21  00:49:55  savvamadar (AoC++) (Sponsor)
+ 41) Dec 21  00:50:07  porrige51122 (AoC++)
+ 42) Dec 21  00:50:12  Małgorzata Kozłowska
+ 43) Dec 21  00:50:14  @Dusknt
+ 44) Dec 21  00:50:39  Sourabh Raj Jaiswal
+ 45) Dec 21  00:50:58  MartinJanev
+ 46) Dec 21  00:51:03  Moaz Alimi
+ 47) Dec 21  00:51:09  Yegor Stepanov
+ 48) Dec 21  00:51:12  tluo5458
+ 49) Dec 21  00:51:13  grkozlowski
+ 50) Dec 21  00:51:16  Aayushman Kumar
+ 51) Dec 21  00:51:24  Kevin Sun
+ 52) Dec 21  00:51:25  Martin
+ 53) Dec 21  00:51:28  anuragmuxui
+ 54) Dec 21  00:51:39  msullivan (AoC++) (Sponsor)
+ 55) Dec 21  00:51:57  Astrid Lauenstein
+ 56) Dec 21  00:52:14  Ricard Mattéo
+ 57) Dec 21  00:52:55  Muhammad Arham 
+ 58) Dec 21  00:53:16  CosimoTiger
+ 59) Dec 21  00:53:17  Krentin Naidoo
+ 60) Dec 21  00:53:21  Duro
+ 61) Dec 21  00:53:24  TallPeppermintMocha
+ 62) Dec 21  00:53:35  Simon (AoC++)
+ 63) Dec 21  00:53:45  NullDev // Chris (AoC++)
+ 64) Dec 21  00:53:57  Alexander Salmin (AoC++)
+ 65) Dec 21  00:54:28  Nathan Fenner (AoC++)
+ 66) Dec 21  00:54:55  chunkybanana
+ 67) Dec 21  00:55:13  Владислав Быконь
+ 68) Dec 21  00:55:16  Derek Liu
+ 69) Dec 21  00:55:30  SHUBHI VERMA
+ 70) Dec 21  00:55:58  Valokoodari (AoC++)
+ 71) Dec 21  00:56:01  Bram Hagens
+ 72) Dec 21  00:56:34  Ferdinand Davidenko
+ 73) Dec 21  00:56:41  Schobers
+ 74) Dec 21  00:56:44  Support Palestine
+ 75) Dec 21  00:56:57  safwaahmad
+ 76) Dec 21  00:57:35  Thomas CARTON (AoC++)
+ 77) Dec 21  00:57:41  Nauman Khalid
+ 78) Dec 21  00:57:48  Anjana S
+ 79) Dec 21  00:58:06  Mario Mottl (AoC++)
+ 80) Dec 21  00:58:10  Robert Nies
+ 81) Dec 21  00:58:21  dia-Chann
+ 82) Dec 21  00:58:31  sihagujjwal (Sponsor)
+ 83) Dec 21  00:58:42  Mim van den Bos
+ 84) Dec 21  00:58:48  ChrisLomont
+ 85) Dec 21  00:58:55  Nirvaan Vidyasagar
+ 86) Dec 21  00:59:12  (anonymous user #1569907)
+ 87) Dec 21  00:59:27  5space
+ 88) Dec 21  00:59:40  Aldeesh P Rayan
+ 89) Dec 21  00:59:57  mrphlip (AoC++)
+ 90) Dec 21  01:00:26  (anonymous user #4657629)
+ 91) Dec 21  01:00:28  Ciaran Treanor (AoC++)
+ 92) Dec 21  01:00:31  angeljohn0523 (Sponsor)
+ 93) Dec 21  01:00:44  Måns Magnusson
+ 94) Dec 21  01:01:01  oPeras1
+ 95) Dec 21  01:01:01  peterthegreat
+ 96) Dec 21  01:01:04  sigttou (AoC++)
+ 97) Dec 21  01:01:05  Alican Gök
+ 98) Dec 21  01:01:05  Samuel Koribanič
+ 99) Dec 21  01:01:13  Maha Zainab
+100) Dec 21  01:01:23  Jennifer
+
+First hundred users to get the first star on Day 21:
+  1) Dec 21  00:09:38  Jodi Diffey (AoC++)
+  2) Dec 21  00:12:49  jonathanpaulson (AoC++) (Sponsor)
+  3) Dec 21  00:15:03  tckmn
+  4) Dec 21  00:15:53  mserrano (AoC++)
+  5) Dec 21  00:18:59  Lovemathboy H
+  6) Dec 21  00:19:38  Kevin Sun
+  7) Dec 21  00:19:44  Kirby703
+  8) Dec 21  00:19:46  Kevin Sheng
+  9) Dec 21  00:21:24  Erik Amirell Eklöf (AoC++)
+ 10) Dec 21  00:22:36  dan-simon
+ 11) Dec 21  00:22:42  mrphlip (AoC++)
+ 12) Dec 21  00:23:43  Michael Kolupaev
+ 13) Dec 21  00:24:21  hyperneutrino (AoC++)
+ 14) Dec 21  00:24:32  Michael Noronha (AoC++)
+ 15) Dec 21  00:24:59  (anonymous user #44119)
+ 16) Dec 21  00:25:10  mayoff (AoC++)
+ 17) Dec 21  00:25:38  Andrew X. (Sponsor)
+ 18) Dec 21  00:25:49  glguy
+ 19) Dec 21  00:25:51  boboquack
+ 20) Dec 21  00:25:58  Egor Kulikov (AoC++) (Sponsor)
+ 21) Dec 21  00:26:20  Maarten Sijm (AoC++)
+ 22) Dec 21  00:26:21  Ben Zydney
+ 23) Dec 21  00:26:39  Daniel Anker Hermansen
+ 24) Dec 21  00:26:39  Neal Wu
+ 25) Dec 21  00:27:33  5space
+ 26) Dec 21  00:27:54  Gaurav Gosain
+ 27) Dec 21  00:28:04  Joseph Durie
+ 28) Dec 21  00:29:04  Nathan Fenner (AoC++)
+ 29) Dec 21  00:29:28  (anonymous user #1510407) (AoC++)
+ 30) Dec 21  00:29:39  nthistle (AoC++) (Sponsor)
+ 31) Dec 21  00:30:02  myaltaccountsthis
+ 32) Dec 21  00:30:11  Mathias Rav (AoC++)
+ 33) Dec 21  00:30:15  abailey2020
+ 34) Dec 21  00:30:16  David Sharick (AoC++)
+ 35) Dec 21  00:30:28  ishmeals
+ 36) Dec 21  00:30:30  ZED.Charley William Thairo
+ 37) Dec 21  00:30:33  @AlexSkidanov
+ 38) Dec 21  00:31:17  Kevin Yap (AoC++)
+ 39) Dec 21  00:31:21  Brian Liu
+ 40) Dec 21  00:31:30  WYXkk
+ 41) Dec 21  00:31:47  NovaSagittarii
+ 42) Dec 21  00:31:54  bcai2
+ 43) Dec 21  00:31:57  Dan Schafer (AoC++)
+ 44) Dec 21  00:31:58  PigeonBar
+ 45) Dec 21  00:32:02  Hansen Wu
+ 46) Dec 21  00:32:03  XeroOl (AoC++)
+ 47) Dec 21  00:32:25  (anonymous user #2001399)
+ 48) Dec 21  00:32:39  Joshua Kramer (AoC++) (Sponsor)
+ 49) Dec 21  00:32:55  XHRogerCao
+ 50) Dec 21  00:33:01  MyAngelMiraidon
+ 51) Dec 21  00:33:09  Paul McMullin
+ 52) Dec 21  00:33:11  Evan Kwan
+ 53) Dec 21  00:33:21  nim-ka
+ 54) Dec 21  00:33:51  이현준
+ 55) Dec 21  00:34:12  WutPu
+ 56) Dec 21  00:34:16  SanguineChameleon
+ 57) Dec 21  00:34:38  ndimov
+ 58) Dec 21  00:34:54  Noble Mushtak
+ 59) Dec 21  00:34:59  Ritwin Narra
+ 60) Dec 21  00:35:00  Robert Nies
+ 61) Dec 21  00:35:07  Footkick72
+ 62) Dec 21  00:35:19  (anonymous user #4358356)
+ 63) Dec 21  00:35:26  Samuel Koribanič
+ 64) Dec 21  00:35:35  Vincent van der Weele
+ 65) Dec 21  00:35:44  saulrh
+ 66) Dec 21  00:35:52  Mateusz
+ 67) Dec 21  00:36:00  Anango Prabhat
+ 68) Dec 21  00:36:08  Golovanov399
+ 69) Dec 21  00:36:11  Roman Elizarov (Sponsor)
+ 70) Dec 21  00:36:12  🌁🚑 (AoC++)
+ 71) Dec 21  00:36:13  Yiming Li
+ 72) Dec 21  00:36:22  Evgeniy Krasko
+ 73) Dec 21  00:36:30  Renette Ros (AoC++)
+ 74) Dec 21  00:36:45  TheEscapeGuy
+ 75) Dec 21  00:36:52  Justin Yokota
+ 76) Dec 21  00:37:04  twattanawaroon
+ 77) Dec 21  00:37:05  Mr Thimoté
+ 78) Dec 21  00:37:07  Aidan Keighron
+ 79) Dec 21  00:37:27  James Sorenson
+ 80) Dec 21  00:37:28  Ahmed Siadomar
+ 81) Dec 21  00:37:33  Peter Aisher
+ 82) Dec 21  00:37:35  Paul Draper
+ 83) Dec 21  00:37:53  Kroppeb (AoC++)
+ 84) Dec 21  00:37:59  Jeroen Op de Beek
+ 85) Dec 21  00:38:11  Dominick Han
+ 86) Dec 21  00:38:11  Harry Zhang
+ 87) Dec 21  00:38:15  Maks Verver (AoC++)
+ 88) Dec 21  00:38:25  Md Abedin
+ 89) Dec 21  00:38:26  zacharybarbanell
+ 90) Dec 21  00:38:28  Sobhan Mohammadpour
+ 91) Dec 21  00:38:31  Ken Gene Quah
+ 92) Dec 21  00:38:33  Slypy06
+ 93) Dec 21  00:38:34  Vince7778
+ 94) Dec 21  00:38:53  Etienne Vouga (AoC++)
+ 95) Dec 21  00:39:06  (anonymous user #289309)
+ 96) Dec 21  00:39:09  rhendric
+ 97) Dec 21  00:39:20  Timothy Earley
+ 98) Dec 21  00:39:24  bjebert
+ 99) Dec 21  00:39:30  Martin “Cifko” Štefček (AoC++)
+100) Dec 21  00:39:33  Kevin Guo

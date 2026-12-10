@@ -1,26 +1,33 @@
 package me.kroppeb.aoc.helpers.collections
 
-class UnionFind (){
-	constructor(p0: Iterable<Any>): this(){
+/**
+ * Disjoint sets over [T]. An empty one needs its type: `UnionFind<Point>()`, or start from items: `points.uf()`.
+ * Items are registered on first use, so joining unseen items is fine.
+ */
+class UnionFind<T>() {
+	constructor(p0: Iterable<T>) : this() {
 		p0.forEach(this::reg)
 	}
 
-	val parents = mutableMapOf<Any, Element>()
+	val parents = mutableMapOf<T, Element<T>>()
+
+	/** Number of groups. */
 	val size: Int
 		get() = getAllRoots().size
 
-	fun reg(a: Any) {
+	fun reg(a: T) {
 		parents.computeIfAbsent(a) { Element(0, null, it) }
 	}
 
-	fun getRoot(a: Any): Element {
+	fun getRoot(a: T): Element<T> {
 		val parent = parents.getOrPut(a) { Element(0, null, a) }
 		return parent.getRoot()
 	}
 
-	fun areJoined(a: Any, b: Any) = getRoot(a) === getRoot(b)
+	fun areJoined(a: T, b: T) = getRoot(a) === getRoot(b)
 
-	fun join(a: Any, b: Any): Boolean {
+	/** Returns whether this merged two groups (false when they were already joined). */
+	fun join(a: T, b: T): Boolean {
 		val pa = getRoot(a)
 		val pb = getRoot(b)
 		if (pa === pb) return false
@@ -32,16 +39,33 @@ class UnionFind (){
 				pb.rank += 1
 			}
 		}
+		val root = pa.getRoot()
+		root.count = pa.count + pb.count
 		return true
 	}
 
-	fun getAllRoots() = this.parents.entries.filter{it.value.parent == null}.map{it.key}
+	/** Size of the group containing [a]. */
+	fun sizeOf(a: T): Int = getRoot(a).count
 
-	fun getAllGroups() = this.parents.keys.groupBy { this.getRoot(it) }
+	fun getAllRoots(): List<T> = this.parents.entries.filter { it.value.parent == null }.map { it.key }
 
-	class Element(var rank: Int, var parent: Element?, var item:Any) {
-		fun getRoot(): Element = parent?.getRoot()?.also{parent = it} ?: this
+	fun getAllGroups(): Map<Element<T>, List<T>> = this.parents.keys.groupBy { this.getRoot(it) }
+
+	/** Every group as a set of its items. */
+	fun groups(): List<Set<T>> = getAllGroups().values.map { it.toSet() }
+
+	/** The items in the same group as [a], including [a]. */
+	fun groupOf(a: T): Set<T> {
+		val root = getRoot(a)
+		return parents.keys.filterTo(mutableSetOf()) { getRoot(it) === root }
+	}
+
+	class Element<T>(var rank: Int, var parent: Element<T>?, var item: T) {
+		/** Group size; only meaningful on a root. */
+		var count: Int = 1
+
+		fun getRoot(): Element<T> = parent?.getRoot()?.also { parent = it } ?: this
 	}
 }
 
-fun <T:Any> Iterable<T>.uf() = UnionFind(this)
+fun <T> Iterable<T>.uf(): UnionFind<T> = UnionFind(this)

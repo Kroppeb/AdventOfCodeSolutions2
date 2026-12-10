@@ -57,20 +57,19 @@ import com.sschr15.aoc.annotations.SkipDestructuringChecks
 
 private val xxxxx = Clock(6, 3)
 //private val xxxxy = YCombSettings.useMemoization(true)
-//private val xxxxt = InputSettings.useExample(0)
+//private val xxxxt = InputSettings.useExample(6)
 //private val xxxxz = LoggerSettings.logNonAnswers(false)
-
 
 
 //@SkipOverflowChecks
 //@SkipDestructuringChecks
 private fun part1() {
-	var inp = getLines(1)
+	var inp = getLines(10)
 	var hob = inp log 0
 
 }
 
 fun main() {
-	println("Day 1: ")
+	println("Day 9: ")
 	part1()
 }

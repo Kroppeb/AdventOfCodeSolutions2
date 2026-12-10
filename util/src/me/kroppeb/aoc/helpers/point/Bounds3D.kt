@@ -73,8 +73,8 @@ public data class Bounds3D(
 
 	val isCube: Boolean get() = xSize == ySize && ySize == zSize
 
-	override operator fun iterator(): Iterator<Point3D> =
-		xs.flatMap { x -> ys.flatMap { y -> zs.map { z -> x toP y toP z } } }.iterator()
+	// lazy, like Bounds
+	override operator fun iterator(): Iterator<Point3D> = iterator { for (x in xs) for (y in ys) for (z in zs) yield(x toP y toP z) }
 
 
 	public val xSize: Sint get() = xs.sizeS
