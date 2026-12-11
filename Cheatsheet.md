@@ -203,10 +203,12 @@ Every one comes in four forms: `bfs(start, isEnd, next)`, `bfsL(starts, isEnd, n
 
 - `a..b` / `a until b` / `a..<b` on Sint → `SintRange`; `.sizeS`, `.first`, `.last`, `.endExclusive`
 - `intRange.s` / `intRange.sint()` / `sr.int()` — convert; `IntRange.size`
-- `r1.intersect(r2)` (may be empty) / `r1.merge(r2)` (hull) / `r1.tryUnion(r2)` — null if they **don't overlap** (touching ranges stay separate)
-- ★ `ranges.unions()` — disjoint sorted `List<SintRange>`; `ranges.union()` → `SintRangeSet` (`.sizeS`, `x in set`)
+- `r1.intersect(r2)` (may be empty) / `r1.merge(r2)` (hull) / `r1.tryUnion(r2)` — merges overlapping **or touching** ranges (`0..5` + `6..9` = `0..9`), null if there's a gap
+- ★ `ranges.unions()` — disjoint, non-touching, sorted `List<SintRange>` in one pass; `ranges.union()` → `SintRangeSet` (`.sizeS`, `x in set`)
+- ★ Cut a range at a value: `r.below(y)` (`< y`), `r.atMost(y)`, `r.above(y)`, `r.atLeast(y)` — may be empty; `val (lt, eq, gt) = r.splitAt(y)`.
+  For "do X if acc < y" on ranges: `r.below(y)` is where it applies, `r.atLeast(y)` where it doesn't
 - `ranges.intersect()` / `ranges.merge()` — fold over a list
-- `r.fracture(other)` — pieces of `other` that fall before / inside / after r (`fractureOrNull` keeps all 3 slots)
+- `cut.fracture(r)` — splits the **argument** `r` at `cut`'s edges (easy to call backwards: cost 28 min on 2026 d11; prefer `splitAt`). `fractureOrNull` keeps all 3 slots
 - `r.frac(n)` — split into n near-equal chunks (also on Bounds)
 - `xs.minMaxRange()` — `min..max` (Int/Long/Sint); `xs.minMaxRangeOf { it.x }` → SintRange
 - `x % (lo..hi)` / `x mod (lo..hi)` — wrap into a range (Int/Long/Sint)
@@ -294,7 +296,7 @@ val (p, v) = z3 {
 
 ## 12. Logging, examples, misc
 
-- `ans log 1` / `ans log 2` — print and copy to the clipboard (not while using an example); recorded in run-history
+- `ans log 1` / `ans log 2` — print and copy to the clipboard (not while using an example); recorded in run-history. A real run empties the clipboard at its first `log`, so an empty paste means it is still running
 - `x log 0` / `x.log()` — debug print; returns x, so it can sit mid-chain
 - Loggable copy strings: `Point` → `"x,y"`, `BfsResult` → length, `DijkstraResult` → cost, `DijkstraResultAll` → totalCount
 - `InputSettings.useExample(n)` — run on scraped example block n (template line `xxxxt`)

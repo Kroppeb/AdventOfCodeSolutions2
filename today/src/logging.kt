@@ -48,7 +48,18 @@ private fun hide(meta: String, newLabel: Boolean) {
 		println("--- log \"$meta\" printed ${LoggerSettings.maxPerLabel} times; hiding the rest (LoggerSettings.maxPerLabel) ---")
 }
 
+// The first log of a real run empties the clipboard, so a previous answer can't be pasted while this run is
+// still going (2026 d10: part 1's answer was submitted as part 2 while part 2 was still running).
+private var _clipboardCleared = false
+
+private fun clearClipboardOnce() {
+	if (_clipboardCleared) return
+	_clipboardCleared = true
+	if (System.getProperty("aoc.input") == null && !InputSettings.usingExample) runCatching { setClipboard("") }
+}
+
 fun <T> T.log(meta: String = ""): T {
+	clearClipboardOnce()
 	val isAnswer = meta == "1" || meta == "2" || meta == "3"
 	val printed = _printedPerLabel[meta]
 	when {

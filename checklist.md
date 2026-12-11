@@ -4,9 +4,12 @@
 * caffeine
 * read reflections 
 
-## Early
+## Early-early
 * [ ] Reflection of previous day
 * [ ] Git commit previous day
+* [ ] Look through cheatsheet
+
+# Early
 * [ ] Validate that any changes in utils do not cause the building to fail
 * [ ] Make sure we have a file to work in
 * [ ] Make sure the `Clock` is set right
@@ -15,7 +18,7 @@
 * [ ] Open obs
 * [ ] Ensure laptop is plugged in
 * [ ] Ensure laptop is not in some power savings mode
-* [ ] Make sure the correct input/keywords are open on second screen
+* [ ] Make sure the correct input & example runner are open on second screen
 * [ ] Open AoC page
 * [ ] Make sure we are using the right input
 
@@ -35,6 +38,3 @@
 * Run download command
 * Order tabs
 * Go fast
-
-
-**Remember, sometimes you need longs**
