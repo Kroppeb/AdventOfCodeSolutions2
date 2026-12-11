@@ -64,7 +64,7 @@ private val xxxxx = Clock(6, 3)
 //@SkipOverflowChecks
 //@SkipDestructuringChecks
 private fun part1() {
-	var inp = getLines(11)
+	var inp = getLines(12)
 	var hob = inp log 0
 
 
@@ -72,6 +72,6 @@ private fun part1() {
 }
 
 fun main() {
-	println("Day 11: ")
+	println("Day 12: ")
 	part1()
 }

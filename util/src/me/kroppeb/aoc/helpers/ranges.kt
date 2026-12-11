@@ -25,8 +25,8 @@ public fun IntRange.merge(other: SintRange): SintRange = this.s.merge(other)
 public fun SintRange.merge(other: IntRange): SintRange = this.merge(other.s)
 
 public fun SintRange.tryUnion(other: SintRange): SintRange? {
-	if (other.last < first) return null
-	if (other.first > last) return null
+	if (other.last +1< first) return null
+	if (other.first > last+1) return null
 	return merge(other)
 }
 
