@@ -222,8 +222,9 @@ class RangeHelpersTest {
 	}
 
 	@Test
-	fun `unions keeps touching ranges separate`() {
-		assertEquals(listOf(r(1, 2), r(3, 4)), listOf(r(3, 4), r(1, 2)).unions())
+	fun `unions merges touching ranges but keeps gaps`() {
+		assertEquals(listOf(r(1, 4)), listOf(r(3, 4), r(1, 2)).unions())
+		assertEquals(listOf(r(1, 2), r(4, 5)), listOf(r(4, 5), r(1, 2)).unions())
 	}
 
 	@Test
@@ -274,7 +275,8 @@ class RangeHelpersTest {
 
 	@Test
 	fun `tryUnion intersect merge`() {
-		assertNull(r(1, 2).tryUnion(r(3, 4)))
+		assertEquals(r(1, 4), r(1, 2).tryUnion(r(3, 4))) // neighbours merge
+		assertNull(r(1, 2).tryUnion(r(4, 5)))
 		assertEquals(r(1, 4), r(1, 3).tryUnion(r(3, 4)))
 		assertEquals(r(3, 5), r(1, 5).intersect(r(3, 8)))
 		assertTrue(r(1, 2).intersect(r(5, 8)).isEmpty())

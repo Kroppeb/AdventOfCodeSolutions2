@@ -12,6 +12,7 @@ private var _hasWarnedAboutToBigRange = false
 /**
  * A range of values of type `Int`.
  */
+@SkipOverflowChecks
 public class SintRange(start: Sint, endInclusive: Sint) : SintProgression(start, endInclusive, 1.s), ClosedRange<Sint>,
 	OpenEndRange<Sint> {
 	init {
@@ -356,7 +357,8 @@ public class SintRangeSet private constructor(
 
 				while (true) {
 					val (k, v) = tree.higherEntry(checkRange.first) ?: break
-					if (k > checkRange.last) break
+					// neighbours merge too (like tryUnion); k > last means last < MAX, so `last + 1` can't overflow
+					if (k > checkRange.last && k != checkRange.last + 1.s) break
 					tree.remove(k)
 					checkRange = checkRange.tryUnion(v)!!
 				}
